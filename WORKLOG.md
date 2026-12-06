@@ -1,0 +1,1 @@
+2026-12-06 | Taktak (Claude) | taktak/clone-pppmtl-site → PR brouillon | active | Clone de pppmtl.com pour Viennoise : base copiée, marque par défaut, heures, garde des pages PPP | adapter /menu, /order, /contact, /offers, /rewards (voir docs/CLONE-PPP.md)
