@@ -34,3 +34,7 @@ Données de la marque lues dans `src/config/brands.ts` (bloc `viennoise`) : nom 
 - Fiche maître Viennoise (Drive, 2026-10-26) : adresse « actuelle » de la Viennoise = décision ouverte de Matt (3355 boul. de l'Assomption, 6241 boul. Léger fermé, adresse fiscale 6241 Léger). Le site n'affiche que NDG et Saint-Léonard (liste des 18 et scripts pub du 2026-11-13). À confirmer par Matt avant TripAdvisor et Cylex.
 
 — Taktak
+
+## Réglages à revoir avant tout déploiement
+
+- `.env.example` : `PUBLIC_SITE_URL` mis à `https://viennoise.ca`. `BMO_CREDITOR_NAME=PPP Pizzeria` (virement) reste celui de PPP : nom du créancier à confirmer par Matt, rien changé sans son accord.
