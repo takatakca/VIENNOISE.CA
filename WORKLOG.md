@@ -1,1 +1,1 @@
-2026-12-06 | Taktak (Claude) | taktak/clone-pppmtl-site → PR brouillon | active | Clone de pppmtl.com pour Viennoise : base copiée, marque par défaut, heures, garde des pages PPP | adapter /menu, /order, /contact, /offers, /rewards (voir docs/CLONE-PPP.md)
+2026-12-06 | Taktak (Claude) | taktak/clone-pppmtl-site → PR brouillon | PR #1 brouillon, SHA 70454d5, tests non-PostgreSQL verts |  Clone de pppmtl.com pour Viennoise : base copiée, marque par défaut, heures, garde des pages PPP | adapter /menu, /order, /contact, /offers, /rewards (voir docs/CLONE-PPP.md)
