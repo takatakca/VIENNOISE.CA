@@ -16,9 +16,59 @@ import { menuRepository } from "@/lib/menu-repository";
 import { localizedName } from "@/lib/search";
 import type { MenuItem } from "@/data/menu";
 import { canonicalUrl } from "@/config/site";
+import { useBrand } from "@/context/brand";
+import { currentBrand, currentOrigin } from "@/lib/brand/current";
+import { brandSeo, itemForClover } from "@/lib/brand/facts";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
+import { BrandStorePage } from "@/components/franchise/brand-store";
+import type { Brand } from "@/config/brands";
+
+/** /menu of a franchise domain: that brand's own menu (its store page, scrolled to the menu), never PPP's. */
+function franchiseMenuHead(brand: Brand) {
+  const { title, description } = brandSeo(brand);
+  const menuTitle = `Menu — ${title}`;
+  const image = itemForClover(brand.heroItems[0] ?? "")?.image;
+  return {
+    meta: [
+      { title: menuTitle },
+      { name: "description", content: description },
+      { property: "og:title", content: menuTitle },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalUrl("/menu") },
+      ...(image ? [{ property: "og:image", content: `${currentOrigin()}${image}` }] : []),
+    ],
+    links: [{ rel: "canonical", href: canonicalUrl("/menu") }],
+  };
+}
 
 export const Route = createFileRoute("/menu")({
-  head: () => ({
+  head: () => {
+    const brand = currentBrand();
+    return brand.id === "ppp" ? pppMenuHead() : franchiseMenuHead(brand);
+  },
+  component: MenuRoute,
+});
+
+function MenuRoute() {
+  const brand = useBrand();
+  if (brand.id === "ppp") return <MenuPage />;
+  return <FranchiseMenuPage brand={brand} />;
+}
+
+function FranchiseMenuPage({ brand }: { brand: Brand }) {
+  useEffect(() => {
+    document.getElementById("menu")?.scrollIntoView({ block: "start" });
+  }, []);
+  return (
+    <FranchiseShell>
+      <BrandStorePage brand={brand} origin={currentOrigin()} />
+    </FranchiseShell>
+  );
+}
+
+function pppMenuHead() {
+  return {
     meta: [
       { title: "Full Menu — PPP Pizzeria NDG | Chicken, Pizza, Poutine" },
       {
@@ -35,9 +85,8 @@ export const Route = createFileRoute("/menu")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/menu") }],
-  }),
-  component: MenuPage,
-});
+  };
+}
 
 function MenuPage() {
   const { lang, locationId, t, openSearch } = usePPP();

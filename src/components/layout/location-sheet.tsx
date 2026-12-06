@@ -1,6 +1,7 @@
 import { ArrowUpRight, Bell, MapPin, Phone, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { useBrand } from "@/context/brand";
 import {
   canOrder,
   comingSoonLocations,
@@ -15,6 +16,7 @@ import {
  */
 export function LocationSheet() {
   const { locationSheetOpen, closeLocationSheet, mode, setMode, t } = usePPP();
+  const brand = useBrand();
   const selected = useSelectedRestaurantLocation();
   if (!locationSheetOpen) return null;
 
@@ -27,7 +29,7 @@ export function LocationSheet() {
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl uppercase">{t("Your PPP", "Votre PPP")}</h2>
+            <h2 className="font-display text-2xl uppercase">{brand.id === "ppp" ? t("Your PPP", "Votre PPP") : brand.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {t(
                 "Pick a restaurant and how you want your order.",

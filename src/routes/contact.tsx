@@ -11,9 +11,56 @@ import { usePPP } from "@/context/ppp-store";
 import { locationSocial, restaurantLocations } from "@/config/locations";
 import { CallbackSheet } from "@/components/support/callback-sheet";
 import { canonicalUrl } from "@/config/site";
+import { useBrand } from "@/context/brand";
+import { currentBrand } from "@/lib/brand/current";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
+import { BrandContactPage } from "@/components/franchise/brand-contact";
+import { brandPhone, hoursText, kitchenFor, type Brand } from "@/config/brands";
+
+/** /contact of a franchise domain: the brand's own phone, addresses and hours. */
+function franchiseContactHead(brand: Brand) {
+  const phone = brandPhone(brand);
+  const title = `Contact | ${brand.name}`;
+  const kitchens = brand.kitchens
+    .map(({ kitchen: id }) => {
+      const k = kitchenFor(brand, id);
+      return `${k.labelFr} : ${k.street} (${hoursText(k, "fr")})`;
+    })
+    .join(" · ");
+  const description = `Joignez ${brand.name} au ${phone.display}. ${kitchens}.`;
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalUrl("/contact") },
+    ],
+    links: [{ rel: "canonical", href: canonicalUrl("/contact") }],
+  };
+}
+
+function ContactRoute() {
+  const brand = useBrand();
+  if (brand.id === "ppp") return <ContactPage />;
+  return (
+    <FranchiseShell>
+      <BrandContactPage brand={brand} />
+    </FranchiseShell>
+  );
+}
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
+  head: () => {
+    const brand = currentBrand();
+    return brand.id === "ppp" ? pppContactHead() : franchiseContactHead(brand);
+  },
+  component: ContactRoute,
+});
+
+function pppContactHead() {
+  return {
     meta: [
       { title: "Contact | PPP Pizzeria Montréal" },
       {
@@ -30,9 +77,8 @@ export const Route = createFileRoute("/contact")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/contact") }],
-  }),
-  component: ContactPage,
-});
+  };
+}
 
 type Topic = "location" | "general";
 type GeneralTopic = "brand" | "franchise" | "careers" | "press";

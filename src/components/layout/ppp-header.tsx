@@ -30,6 +30,13 @@ const mobileRoutes = [
   { key: "navigation.findUsOnline", to: "/connect" },
 ] as const satisfies ReadonlyArray<{ key: TranslationKey; to: string }>;
 
+/** Mobile drawer pages that exist on a franchise domain (the other mobile routes are PPP-only pages). */
+const franchiseMobileRoutes = [
+  { key: "navigation.fullMenu", to: "/menu" },
+  { key: "navigation.trackOrder", to: "/track" },
+  { key: "navigation.contact", to: "/contact" },
+] as const satisfies ReadonlyArray<{ key: TranslationKey; to: string }>;
+
 const mobileLinks: Array<{ key: TranslationKey; href: string }> = [
   { key: "navigation.deals", href: "/offers" },
   { key: "navigation.rewards", href: "/rewards" },
@@ -133,12 +140,21 @@ export function PPPHeader() {
             >
               {tr("navigation.menu")}
             </Link>
-            <Link
-              to="/gift-cards"
-              className="font-display text-sm uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-ppp"
-            >
-              {tr("navigation.giftCards")}
-            </Link>
+            {isPPP ? (
+              <Link
+                to="/gift-cards"
+                className="font-display text-sm uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-ppp"
+              >
+                {tr("navigation.giftCards")}
+              </Link>
+            ) : (
+              <Link
+                to="/contact"
+                className="font-display text-sm uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-ppp"
+              >
+                {tr("navigation.contact")}
+              </Link>
+            )}
             <Link
               to="/marques"
               className="font-display text-sm uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-ppp"
@@ -232,7 +248,7 @@ export function PPPHeader() {
             >
               {t("Order online", "Commander en ligne", "Pedir en línea")}
             </Link>
-            {mobileRoutes.map((item) => (
+            {(isPPP ? mobileRoutes : franchiseMobileRoutes).map((item) => (
               <Link
                 key={item.to}
                 to={item.to}

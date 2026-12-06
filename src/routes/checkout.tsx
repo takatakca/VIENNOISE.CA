@@ -26,6 +26,8 @@ import {
 } from "@/components/checkout/styles";
 import { TipPicker } from "@/components/checkout/tip-picker";
 import { usePPP, useSelectedLocation } from "@/context/ppp-store";
+import { useBrand } from "@/context/brand";
+import { currentBrand } from "@/lib/brand/current";
 import { placeOrder } from "@/lib/orders/orders.functions";
 import { useCustomerSession } from "@/lib/customer/session";
 import {
@@ -48,26 +50,35 @@ import { DEFAULT_TIP_PERCENT, checkoutTotals } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/checkout")({
-  head: () => ({
-    meta: [
-      { title: "Checkout | PPP Pizzeria NDG" },
-      {
-        name: "description",
-        content:
-          "Review your PPP order, choose pickup or delivery and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen.",
-      },
-      { property: "og:title", content: "Checkout | PPP Pizzeria NDG" },
-      {
-        property: "og:description",
-        content: "Review your PPP order and confirm pickup or delivery details.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-      { property: "og:url", content: canonicalUrl("/checkout") },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/checkout") }],
-  }),
+  head: () => {
+    const brand = currentBrand();
+    const ppp = brand.id === "ppp";
+    const title = ppp ? "Checkout | PPP Pizzeria NDG" : `Paiement | ${brand.name}`;
+    return {
+      meta: [
+        { title },
+        {
+          name: "description",
+          content: ppp
+            ? "Review your PPP order, choose pickup or delivery and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen."
+            : `Vérifiez votre commande ${brand.name}, choisissez la cueillette ou la livraison et confirmez vos coordonnées.`,
+        },
+        { property: "og:title", content: title },
+        {
+          property: "og:description",
+          content: ppp
+            ? "Review your PPP order and confirm pickup or delivery details."
+            : `Vérifiez votre commande ${brand.name} et confirmez la cueillette ou la livraison.`,
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "robots", content: "noindex" },
+        { property: "og:url", content: canonicalUrl("/checkout") },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/checkout") }],
+    };
+  },
+
   component: CheckoutPage,
 });
 
@@ -96,6 +107,8 @@ function CheckoutPage() {
     clearCart,
   } = usePPP();
   const location = useSelectedLocation();
+  const siteBrand = useBrand();
+  const brandName = siteBrand.id === "ppp" ? "PPP" : siteBrand.name;
   const { accountsAvailable, customer } = useCustomerSession();
   const submitOrderFn = useServerFn(placeOrder);
   const sessionFn = useServerFn(getCustomerSession);
@@ -685,14 +698,14 @@ function CheckoutPage() {
                               <Lock className="mt-px h-3.5 w-3.5 shrink-0" />
                               {m === "card"
                                 ? t(
-                                    "On Clover's secure page, then you come back here. PPP never sees your card.",
-                                    "Sur la page sécurisée de Clover, puis vous revenez ici. PPP ne voit jamais votre carte.",
-                                    "En la página segura de Clover y vuelves aquí. PPP nunca ve tu tarjeta.",
+                                    `On Clover's secure page, then you come back here. ${brandName} never sees your card.`,
+                                    `Sur la page sécurisée de Clover, puis vous revenez ici. ${brandName} ne voit jamais votre carte.`,
+                                    `En la página segura de Clover y vuelves aquí. ${brandName} nunca ve tu tarjeta.`,
                                   )
                                 : t(
-                                    "PPP sends you a money request by email for the exact total. Accept it in your bank app; we start your order when it's paid.",
-                                    "PPP vous envoie une demande de paiement par courriel pour le total exact. Acceptez-la dans votre application bancaire; nous préparons la commande dès le paiement reçu.",
-                                    "PPP te envía una solicitud de pago por correo por el total exacto. Acéptala en tu app bancaria; preparamos tu pedido al recibir el pago.",
+                                    `${brandName} sends you a money request by email for the exact total. Accept it in your bank app; we start your order when it's paid.`,
+                                    `${brandName} vous envoie une demande de paiement par courriel pour le total exact. Acceptez-la dans votre application bancaire; nous préparons la commande dès le paiement reçu.`,
+                                    `${brandName} te envía una solicitud de pago por correo por el total exacto. Acéptala en tu app bancaria; preparamos tu pedido al recibir el pago.`,
                                   )}
                             </span>
                           </span>

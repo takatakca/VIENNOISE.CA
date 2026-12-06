@@ -3,7 +3,7 @@ import { isPppOnlyPath } from "../page-guard";
 
 describe("page guard (PPP-only pages)", () => {
   it("blocks the pages still written for PPP", () => {
-    for (const p of ["/menu", "/offers", "/rewards/", "/contact", "/account/sign-in", "/Menu"])
+    for (const p of ["/offers", "/rewards/", "/account/sign-in", "/Offers"])
       expect(isPppOnlyPath(p), p).toBe(true);
   });
   it("keeps the home, brand pages, order flow and machine routes open", () => {
@@ -12,6 +12,11 @@ describe("page guard (PPP-only pages)", () => {
   });
   it("does not match look-alike prefixes", () => {
     expect(isPppOnlyPath("/menus-gateaux")).toBe(false);
+    // /menu is adapted: it serves the brand's own menu on a franchise domain.
+    expect(isPppOnlyPath("/menu")).toBe(false);
+    expect(isPppOnlyPath("/contact")).toBe(false);
+    expect(isPppOnlyPath("/order")).toBe(false);
+    expect(isPppOnlyPath("/checkout")).toBe(false);
   });
 });
 

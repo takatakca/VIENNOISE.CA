@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useBrand } from "@/context/brand";
 import {
   imageSourceKey,
   markImageStatus,
@@ -49,6 +50,8 @@ const BOX: Record<MenuImageVariant, string> = {
 
 /** Branded fallback — never a broken icon, never an empty grey box. */
 function PPPFallback({ loading }: { loading: boolean }) {
+  const brand = useBrand();
+  const isPpp = brand.id === "ppp";
   return (
     <span
       aria-hidden
@@ -59,11 +62,11 @@ function PPPFallback({ loading }: { loading: boolean }) {
           loading ? "animate-pulse" : ""
         }`}
       >
-        PPP
+        {isPpp ? "PPP" : brand.name}
       </span>
       {!loading && (
         <span className="font-display text-[0.5rem] uppercase tracking-[0.3em] text-muted-foreground">
-          NDG
+          {isPpp ? "NDG" : ""}
         </span>
       )}
     </span>

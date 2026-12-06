@@ -18,6 +18,12 @@ import { useVoiceSearch } from "@/hooks/use-voice-search";
 import type { MenuItem } from "@/data/menu";
 import { pppBusiness } from "@/config/business";
 import { canonicalUrl } from "@/config/site";
+import { useBrand } from "@/context/brand";
+import { currentBrand, currentOrigin } from "@/lib/brand/current";
+import { brandSeo } from "@/lib/brand/facts";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
+import { BrandStorePage } from "@/components/franchise/brand-store";
+import type { Brand } from "@/config/brands";
 
 export const Route = createFileRoute("/order")({
   validateSearch: (
@@ -27,7 +33,16 @@ export const Route = createFileRoute("/order")({
       typeof search[key] === "string" && search[key] ? (search[key] as string) : undefined;
     return { category: pick("category"), item: pick("item"), q: pick("q") };
   },
-  head: () => ({
+  head: () => {
+    const brand = currentBrand();
+    return brand.id === "ppp" ? pppOrderHead() : franchiseOrderHead(brand);
+  },
+  component: OrderRoute,
+
+});
+
+function pppOrderHead() {
+  return {
     meta: [
       { title: "Order Online | PPP Pizzeria NDG — Pickup & Delivery" },
       {
@@ -46,9 +61,35 @@ export const Route = createFileRoute("/order")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/order") }],
-  }),
-  component: OrderPage,
-});
+  };
+}
+
+/** /order of a franchise domain: that brand's menu with its cart (items are added from the menu), never PPP's. */
+function franchiseOrderHead(brand: Brand) {
+  const { description } = brandSeo(brand);
+  const title = `Commander en ligne | ${brand.name}`;
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalUrl("/order") },
+    ],
+    links: [{ rel: "canonical", href: canonicalUrl("/order") }],
+  };
+}
+
+function OrderRoute() {
+  const brand = useBrand();
+  if (brand.id === "ppp") return <OrderPage />;
+  return (
+    <FranchiseShell>
+      <BrandStorePage brand={brand} origin={currentOrigin()} />
+    </FranchiseShell>
+  );
+}
 
 function OrderPage() {
   const { locationId, mode, setMode, lang, t, openLocationSheet, openCart, cart } = usePPP();

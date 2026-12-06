@@ -6,7 +6,6 @@
  * Adapted pages are removed from this list one at a time, in the same commit as their adaptation.
  */
 const PPP_ONLY_PREFIXES = [
-  "/menu",
   "/offers",
   "/rewards",
   "/about",
@@ -19,7 +18,6 @@ const PPP_ONLY_PREFIXES = [
   "/help",
   "/support",
   "/connect",
-  "/contact",
   "/account",
   "/phone-order",
   "/admin",

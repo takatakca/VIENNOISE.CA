@@ -66,10 +66,10 @@ export function BrandFooter() {
               {t("Order online", "Commander en ligne")}
             </Link>
             <Link
-              to="/gift-cards"
+              to="/contact"
               className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
             >
-              {t("Gift cards", "Cartes-cadeaux")}
+              {t("Contact", "Contact")}
             </Link>
             <a
               href="/#commander"
