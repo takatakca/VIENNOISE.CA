@@ -38,3 +38,23 @@ Données de la marque lues dans `src/config/brands.ts` (bloc `viennoise`) : nom 
 ## Réglages à revoir avant tout déploiement
 
 - `.env.example` : `PUBLIC_SITE_URL` mis à `https://viennoise.ca`. `BMO_CREDITOR_NAME=PPP Pizzeria` (virement) reste celui de PPP : nom du créancier à confirmer par Matt, rien changé sans son accord.
+
+
+## État au 2026-12-06 soir (étape 2) — vérifié localement, PAS en ligne
+
+Vérifié (build + serveur local avec l'hôte viennoise.ca, tsc 0 erreur, vitest 295 passés / 14 ignorés) :
+- `/`, `/menu`, `/order` : menu de la Viennoise (gâteaux et cheesecakes, photos réelles), 0 texte « PPP » dans le contenu de la marque, téléphone 450-999-4999.
+- `/contact` : 450-999-4999, 6280 Av Somerled, 5839 Rue Jean-Talon E, 11 h–23 h, itinéraire.
+- `/checkout` : titre et textes au nom de la marque.
+- Corrigé : les boutons Uber/DoorDash de la feuille de commande pointaient vers les pages de PPP (comparaison à DEFAULT_BRAND_ID au lieu de "ppp").
+- `/offers`, `/rewards`, `/about`, `/faq`… redirigent vers `/` (garde) : aucune offre ni programme de fidélité de la Viennoise n'est documenté ([OFFRE] attendue de Matt). Rien n'est inventé.
+
+NON vérifié / bloqué :
+- Site en ligne viennoise.ca : jamais vu en direct; déploiement (Coolify) non fait, aucun accès.
+- Bouton « Commander en ligne » : l'URL Clover par défaut (clover.com/online-ordering/6280) n'a pas été ouverte; à confirmer qu'elle montre les gâteaux.
+- Logo officiel : seul un logo-texte généré existe (pas d'artwork dans le dépôt).
+- Prix du menu maître v3 (×1,20 livraison, ×1,15 ramassage/DoorDash, DUO/TRIO/COMBO) : non appliqués ni vérifiés.
+- Section « Même cuisine, d'autres restaurants » : affiche PPP Pizzeria et les autres marques du groupe. Décision de Matt : garder ou retirer.
+- Google Drive déconnecté pendant cette session : notes Drive non écrites (à refaire après reconnexion).
+- Questions ouvertes pour Matt : adresse actuelle de la Viennoise (3355 boul. de l'Assomption / 6241 Léger / adresse fiscale), BMO_CREDITOR_NAME, doublon Google NDG, Merchant Center 5882517788, TikTok.
+- « Projet complété à 100 % » : NON atteint.

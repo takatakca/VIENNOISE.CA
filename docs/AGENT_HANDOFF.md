@@ -1,5 +1,12 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## 2026-12-06 soir — étape 2 : pages adaptées + analyse du concurrent (même branche, PR #1 brouillon)
+
+- Fait et vérifié en local (build + serveur avec l'hôte viennoise.ca, tsc 0, vitest 295 verts / 14 ignorés) : /menu, /order, /contact, /checkout au nom de la marque; correctif des liens Uber/DoorDash qui pointaient vers PPP; FAQ + schema FAQPage; analyse du concurrent Mlles Gâteaux : [`docs/COMPETITOR-MLLES-GATEAUX.md`](COMPETITOR-MLLES-GATEAUX.md).
+- Reste (liste complète dans [`docs/CLONE-PPP.md`](CLONE-PPP.md), section « étape 2 ») : /offers et /rewards (en attente de l'offre de Matt), logo officiel, prix v3, URL Clover à confirmer, déploiement Coolify, vérification du site en ligne, Drive à reconnecter pour y écrire les notes.
+- « Projet complété à 100 % » : NON atteint.
+- SHA : voir la dernière ligne de `WORKLOG.md` (mis à jour au push).
+
 ## 2026-12-06 — Clone de pppmtl.com, étape 1 (branche `taktak/clone-pppmtl-site`, PR brouillon)
 
 - Base de code de `takatakca/pppmtl` copiée ; marque par défaut = Viennoise ; heures 11 h–23 h ; garde sur les pages encore PPP. Détail, preuves et reste à faire : [`docs/CLONE-PPP.md`](CLONE-PPP.md).

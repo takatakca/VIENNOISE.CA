@@ -43,3 +43,17 @@ describe("hours: 16:00–03:00 is PPP NDG only (COMPANY-INFORMATION.md)", () => 
     expect(text).toContain("23:00");
   });
 });
+
+describe("FAQ de la marque (tire de l'analyse du concurrent)", () => {
+  it("n'utilise que les donnees approuvees de la Viennoise", async () => {
+    const { brandFaq } = await import("../facts");
+    const { getBrand } = await import("@/config/brands");
+    const faq = brandFaq(getBrand("viennoise"), "fr");
+    const text = JSON.stringify(faq);
+    expect(text).toContain("450) 999-4999");
+    expect(text).toContain("6280 Av Somerled");
+    expect(text).toContain("5839 Rue Jean-Talon E");
+    expect(text).toContain("11 h à 23 h");
+    expect(text).not.toMatch(/PPP|boisson|(^|[^0-9])3 h|O.Crêpe|6284/);
+  });
+});

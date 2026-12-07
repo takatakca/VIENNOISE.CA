@@ -28,6 +28,7 @@ import {
 import {
   brandItems,
   brandsInKitchen,
+  brandFaq,
   extraPrice,
   factualAbout,
   itemForClover,
@@ -330,6 +331,20 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
             </ul>
           </section>
         ))}
+
+        <section id="faq" aria-labelledby="faq-title" className="scroll-mt-32 pt-10 lg:scroll-mt-44">
+          <h2 id="faq-title" className="mb-3 text-sm font-semibold text-muted-foreground">
+            {t("Questions", "Questions fréquentes")}
+          </h2>
+          <dl className="divide-y divide-border rounded-xl border border-border bg-card">
+            {brandFaq(brand, lang === "fr" ? "fr" : "en").map((e) => (
+              <div key={e.q} className="p-4">
+                <dt className="font-semibold">{e.q}</dt>
+                <dd className="mt-1 text-sm text-muted-foreground">{e.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <section
           id="a-propos"

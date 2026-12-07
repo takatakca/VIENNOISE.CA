@@ -15,6 +15,7 @@ import {
 import {
   AREA_SERVED,
   brandKeywords,
+  brandFaq,
   brandSeo,
   googleMapsUrl,
   itemForClover,
@@ -139,7 +140,16 @@ export function brandJsonLd(brand: Brand) {
     inLanguage: ["fr-CA", "en-CA"],
   };
 
-  return { "@context": "https://schema.org", "@graph": [website, ...restaurants, menu] };
+  const faq = {
+    "@type": "FAQPage",
+    "@id": `${origin}/#faq`,
+    mainEntity: brandFaq(brand, "fr").map((e) => ({
+      "@type": "Question",
+      name: e.q,
+      acceptedAnswer: { "@type": "Answer", text: e.a },
+    })),
+  };
+  return { "@context": "https://schema.org", "@graph": [website, ...restaurants, menu, faq] };
 }
 
 /** The all-brands page: one list of the restaurants of a kitchen. */

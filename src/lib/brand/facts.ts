@@ -322,3 +322,46 @@ export function hubLlmsTxt(): string {
   }
   return `${lines.join("\n")}\n`;
 }
+
+
+export type FaqEntry = { q: string; a: string };
+
+/**
+ * Questions customers ask before ordering, answered only from the brand's approved data (phone, addresses, hours,
+ * live order links). Nothing here is invented: no delivery area, lead time or allergen claim.
+ */
+export function brandFaq(brand: Brand, lang: "fr" | "en"): FaqEntry[] {
+  const fr = lang === "fr";
+  const phone = brandPhone(brand).display;
+  const kitchens = brand.kitchens.map((k) => kitchenFor(brand, k.kitchen));
+  const withHours = kitchens.filter((k) => k.hours);
+  const apps = [
+    ...new Set(
+      brand.kitchens.flatMap((k) => liveLinks(brand, k.kitchen).map((l) => PLATFORM_NAMES[l.platform])),
+    ),
+  ];
+  const out: FaqEntry[] = [];
+  if (withHours.length) {
+    out.push({
+      q: fr ? `Quelles sont les heures d’ouverture de ${brand.name} ?` : `What are ${brand.name}'s opening hours?`,
+      a: withHours.map((k) => `${fr ? k.labelFr : k.labelEn} : ${hoursText(k, lang)}`).join(fr ? ". " : ". ") + ".",
+    });
+  }
+  out.push({
+    q: fr ? `Où se trouve ${brand.name} ?` : `Where is ${brand.name}?`,
+    a: kitchens.map((k) => `${fr ? k.labelFr : k.labelEn} : ${k.street}, ${k.city} ${k.postalCode}`).join(". ") + ".",
+  });
+  out.push({
+    q: fr ? "Comment commander ?" : "How do I order?",
+    a: fr
+      ? `En ligne (cueillette à NDG)${apps.length ? `, sur ${apps.join(" ou ")}` : ""}, ou par téléphone au ${phone}.`
+      : `Online (pickup at NDG)${apps.length ? `, on ${apps.join(" or ")}` : ""}, or by phone at ${phone}.`,
+  });
+  out.push({
+    q: fr ? "Peut-on commander un gâteau entier ou à la pointe ?" : "Can I order a whole cake or a slice?",
+    a: fr
+      ? `Oui : chaque gâteau se commande à la pointe ou entier. Pour une demande particulière, appelez le ${phone}.`
+      : `Yes: every cake comes by the slice or whole. For a special request, call ${phone}.`,
+  });
+  return out;
+}
