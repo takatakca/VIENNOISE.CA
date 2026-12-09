@@ -112,7 +112,12 @@ describe("fast food, late hours, dishes not in Clover yet", () => {
 
   it("publishes only owner-approved hours (11:00–23:00 everywhere, PPP NDG 16:00–03:00; Hochelaga not yet)", () => {
     expect(KITCHENS.ndg.hours).toEqual({ opens: "11:00", closes: "23:00" });
-    expect(kitchenFor(BRANDS.find((x) => x.id === "ppp")!, "ndg").hours).toEqual({ opens: "16:00", closes: "03:00" });
+    expect(
+      kitchenFor(
+        BRANDS.find((x) => x.id === "ppp")!,
+        "ndg",
+      ).hours,
+    ).toEqual({ opens: "16:00", closes: "03:00" });
     expect(KITCHENS["st-leonard"].hours).toEqual({ opens: "11:00", closes: "23:00" });
     expect(KITCHENS.hochelaga.hours).toBeNull();
     for (const b of BRANDS) {
