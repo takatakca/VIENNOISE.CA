@@ -154,9 +154,8 @@ export function brandSeo(brand: Brand): { title: string; description: string } {
   const lateAt = lateAtNdg(brand);
   // Only approved hours appear in titles (a kitchen with `hours: null` is never described). Every brand is open
   // 11:00–23:00 except PPP at NDG (kitchenFor), so "ouvert tard" belongs to PPP alone.
-  const sl = brand.kitchens
-    .map((k) => kitchenFor(brand, k.kitchen))
-    .find((k) => k.hours)?.hours ?? null;
+  const sl =
+    brand.kitchens.map((k) => kitchenFor(brand, k.kitchen)).find((k) => k.hours)?.hours ?? null;
   const late = lateAt ? "ouvert tard" : sl ? `ouvert jusqu’à ${formatTime(sl.closes, "fr")}` : null;
   const titles = [
     late && `${brand.name} : ${brand.titleHead} à ${place}, ${late} | Commander`,
@@ -345,16 +344,18 @@ export function brandFaq(brand: Brand, lang: "fr" | "en"): FaqEntry[] {
       q: fr
         ? `Quelles sont les heures d’ouverture de ${brand.name} ?`
         : `What are ${brand.name}'s opening hours?`,
-      a: withHours
-        .map((k) => `${fr ? k.labelFr : k.labelEn} : ${hoursText(k, lang)}`)
-        .join(fr ? ". " : ". ") + ".",
+      a:
+        withHours
+          .map((k) => `${fr ? k.labelFr : k.labelEn} : ${hoursText(k, lang)}`)
+          .join(fr ? ". " : ". ") + ".",
     });
   }
   out.push({
     q: fr ? `Où se trouve ${brand.name} ?` : `Where is ${brand.name}?`,
-    a: kitchens
-      .map((k) => `${fr ? k.labelFr : k.labelEn} : ${k.street}, ${k.city} ${k.postalCode}`)
-      .join(". ") + ".",
+    a:
+      kitchens
+        .map((k) => `${fr ? k.labelFr : k.labelEn} : ${k.street}, ${k.city} ${k.postalCode}`)
+        .join(". ") + ".",
   });
   out.push({
     q: fr ? "Comment commander ?" : "How do I order?",
