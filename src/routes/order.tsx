@@ -38,7 +38,6 @@ export const Route = createFileRoute("/order")({
     return brand.id === "ppp" ? pppOrderHead() : franchiseOrderHead(brand);
   },
   component: OrderRoute,
-
 });
 
 function pppOrderHead() {
