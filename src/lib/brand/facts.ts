@@ -154,12 +154,10 @@ export function brandSeo(brand: Brand): { title: string; description: string } {
   const lateAt = lateAtNdg(brand);
   // Only approved hours appear in titles (a kitchen with `hours: null` is never described). Every brand is open
   // 11:00–23:00 except PPP at NDG (kitchenFor), so "ouvert tard" belongs to PPP alone.
-  const sl = brand.kitchens.map((k) => kitchenFor(brand, k.kitchen)).find((k) => k.hours)?.hours ?? null;
-  const late = lateAt
-    ? "ouvert tard"
-    : sl
-      ? `ouvert jusqu’à ${formatTime(sl.closes, "fr")}`
-      : null;
+  const sl = brand.kitchens
+    .map((k) => kitchenFor(brand, k.kitchen))
+    .find((k) => k.hours)?.hours ?? null;
+  const late = lateAt ? "ouvert tard" : sl ? `ouvert jusqu’à ${formatTime(sl.closes, "fr")}` : null;
   const titles = [
     late && `${brand.name} : ${brand.titleHead} à ${place}, ${late} | Commander`,
     late && `${brand.name} : ${brand.titleHead} à ${place}, ${late}`,
@@ -323,7 +321,6 @@ export function hubLlmsTxt(): string {
   return `${lines.join("\n")}\n`;
 }
 
-
 export type FaqEntry = { q: string; a: string };
 
 /**
@@ -337,19 +334,27 @@ export function brandFaq(brand: Brand, lang: "fr" | "en"): FaqEntry[] {
   const withHours = kitchens.filter((k) => k.hours);
   const apps = [
     ...new Set(
-      brand.kitchens.flatMap((k) => liveLinks(brand, k.kitchen).map((l) => PLATFORM_NAMES[l.platform])),
+      brand.kitchens.flatMap((k) =>
+        liveLinks(brand, k.kitchen).map((l) => PLATFORM_NAMES[l.platform]),
+      ),
     ),
   ];
   const out: FaqEntry[] = [];
   if (withHours.length) {
     out.push({
-      q: fr ? `Quelles sont les heures d’ouverture de ${brand.name} ?` : `What are ${brand.name}'s opening hours?`,
-      a: withHours.map((k) => `${fr ? k.labelFr : k.labelEn} : ${hoursText(k, lang)}`).join(fr ? ". " : ". ") + ".",
+      q: fr
+        ? `Quelles sont les heures d’ouverture de ${brand.name} ?`
+        : `What are ${brand.name}'s opening hours?`,
+      a: withHours
+        .map((k) => `${fr ? k.labelFr : k.labelEn} : ${hoursText(k, lang)}`)
+        .join(fr ? ". " : ". ") + ".",
     });
   }
   out.push({
     q: fr ? `Où se trouve ${brand.name} ?` : `Where is ${brand.name}?`,
-    a: kitchens.map((k) => `${fr ? k.labelFr : k.labelEn} : ${k.street}, ${k.city} ${k.postalCode}`).join(". ") + ".",
+    a: kitchens
+      .map((k) => `${fr ? k.labelFr : k.labelEn} : ${k.street}, ${k.city} ${k.postalCode}`)
+      .join(". ") + ".",
   });
   out.push({
     q: fr ? "Comment commander ?" : "How do I order?",
@@ -358,7 +363,9 @@ export function brandFaq(brand: Brand, lang: "fr" | "en"): FaqEntry[] {
       : `Online (pickup at NDG)${apps.length ? `, on ${apps.join(" or ")}` : ""}, or by phone at ${phone}.`,
   });
   out.push({
-    q: fr ? "Peut-on commander un gâteau entier ou à la pointe ?" : "Can I order a whole cake or a slice?",
+    q: fr
+      ? "Peut-on commander un gâteau entier ou à la pointe ?"
+      : "Can I order a whole cake or a slice?",
     a: fr
       ? `Oui : chaque gâteau se commande à la pointe ou entier. Pour une demande particulière, appelez le ${phone}.`
       : `Yes: every cake comes by the slice or whole. For a special request, call ${phone}.`,
