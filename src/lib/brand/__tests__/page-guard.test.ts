@@ -7,7 +7,17 @@ describe("page guard (PPP-only pages)", () => {
       expect(isPppOnlyPath(p), p).toBe(true);
   });
   it("keeps the home, brand pages, order flow and machine routes open", () => {
-    for (const p of ["/", "/marques", "/marques/viennoise", "/order", "/checkout", "/healthz", "/robots.txt", "/sitemap.xml", "/llms.txt"])
+    for (const p of [
+      "/",
+      "/marques",
+      "/marques/viennoise",
+      "/order",
+      "/checkout",
+      "/healthz",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/llms.txt",
+    ])
       expect(isPppOnlyPath(p), p).toBe(false);
   });
   it("does not match look-alike prefixes", () => {
