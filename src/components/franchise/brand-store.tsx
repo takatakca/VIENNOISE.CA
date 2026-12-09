@@ -332,7 +332,11 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
           </section>
         ))}
 
-        <section id="faq" aria-labelledby="faq-title" className="scroll-mt-32 pt-10 lg:scroll-mt-44">
+        <section
+          id="faq"
+          aria-labelledby="faq-title"
+          className="scroll-mt-32 pt-10 lg:scroll-mt-44"
+        >
           <h2 id="faq-title" className="mb-3 text-sm font-semibold text-muted-foreground">
             {t("Questions", "Questions fréquentes")}
           </h2>
