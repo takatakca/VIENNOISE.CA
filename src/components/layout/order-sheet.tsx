@@ -145,8 +145,12 @@ export function OrderSheet() {
           {direct?.href === null && (
             <p className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
               {t(
-                brand.id === "ppp" ? "Direct checkout opens in the PPP menu below." : "Direct checkout opens in the menu below.",
-                brand.id === "ppp" ? "La commande directe s'ouvre dans le menu PPP ci-dessous." : "La commande directe s'ouvre dans le menu ci-dessous.",
+                brand.id === "ppp"
+                  ? "Direct checkout opens in the PPP menu below."
+                  : "Direct checkout opens in the menu below.",
+                brand.id === "ppp"
+                  ? "La commande directe s'ouvre dans le menu PPP ci-dessous."
+                  : "La commande directe s'ouvre dans le menu ci-dessous.",
               )}
             </p>
           )}
