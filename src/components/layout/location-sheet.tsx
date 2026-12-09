@@ -29,7 +29,9 @@ export function LocationSheet() {
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl uppercase">{brand.id === "ppp" ? t("Your PPP", "Votre PPP") : brand.name}</h2>
+            <h2 className="font-display text-2xl uppercase">
+              {brand.id === "ppp" ? t("Your PPP", "Votre PPP") : brand.name}
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {t(
                 "Pick a restaurant and how you want your order.",
