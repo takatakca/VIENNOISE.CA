@@ -119,14 +119,12 @@ export function PPPHeader() {
         }`}
       >
         <div className="mx-auto grid h-14 max-w-[110rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:px-6 lg:h-16 lg:gap-4">
-          <Link
-            to="/"
-            className="flex shrink-0 items-center gap-2 focus-ppp"
-            aria-label={`${brand.name} — ${kitchenLabel}`}
-          >
-            <PPPLogo variant="header" />
-            <span className="hidden font-display text-lg uppercase leading-none tracking-wide sm:inline">
-              {brand.name}
+          <Link to="/" className="flex shrink-0 items-center gap-2 focus-ppp">
+            <span aria-hidden="true">
+              <PPPLogo variant="header" />
+            </span>
+            <span className="sr-only font-display text-lg uppercase leading-none tracking-wide sm:not-sr-only">
+              {brand.name}{" "}
               <span className="block text-[0.55rem] tracking-[0.3em] text-muted-foreground">
                 {kitchenLabel}
               </span>

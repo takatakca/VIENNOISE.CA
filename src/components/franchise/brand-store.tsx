@@ -26,6 +26,7 @@ import {
   type KitchenId,
 } from "@/config/brands";
 import {
+  businessKind,
   brandItems,
   brandsInKitchen,
   brandFaq,
@@ -51,7 +52,7 @@ export function BrandMark({ brand, className = "" }: { brand: Brand; className?:
   if (brand.logo || brand.id === "ppp") {
     return (
       <img
-        src={brand.logo ?? "/icons/ppp-512.png"}
+        src={brand.logo ?? "/brand/ppp-card.webp"}
         alt={brand.name}
         className={`bg-black object-contain p-1 ${className}`}
         loading="lazy"
@@ -251,8 +252,9 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
             </span>
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {t("Fast-food restaurant", "Restaurant fast food")} · {brand.cuisine[l].join(" · ")} · $
-            · {kitchens.map((k) => (l === "fr" ? k.labelFr : k.labelEn)).join(" · ")}
+            <span className="first-letter:uppercase">{businessKind(brand, l)}</span> ·{" "}
+            {brand.cuisine[l].join(" · ")} · $ ·{" "}
+            {kitchens.map((k) => (l === "fr" ? k.labelFr : k.labelEn)).join(" · ")}
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             {kitchens.map((k) => (
@@ -365,8 +367,8 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
         >
           <h2 id="a-propos-title" className="mb-3 text-sm font-semibold text-muted-foreground">
             {t(
-              `${brand.name}, fast-food restaurant in ${kitchenNames(brand, "en")} (Montréal)`,
-              `${brand.name}, restaurant fast food à ${kitchenNames(brand, "fr")} (Montréal)`,
+              `${brand.name}, ${businessKind(brand, "en")} in ${kitchenNames(brand, "en")} (Montréal)`,
+              `${brand.name}, ${businessKind(brand, "fr")} à ${kitchenNames(brand, "fr")} (Montréal)`,
             )}
           </h2>
           <div className="divide-y divide-border rounded-xl border border-border bg-card">

@@ -1164,7 +1164,7 @@ export const BRANDS: Brand[] = [
   {
     id: "viennoise",
     domain: "viennoise.ca",
-    logo: "/brand/la-viennoise.png",
+    logo: "/brand/la-viennoise-web.png",
     // viennoise.ca carries Gâteau Montréal (owner: "gateaumtl = viennoise"), the name on its Google profile.
     name: "Gâteau Montréal",
     alternateNames: ["La Viennoise", "Gâteaux Montréal"],
