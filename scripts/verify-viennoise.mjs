@@ -76,6 +76,10 @@ try {
       catalog.locations.map((l) => l.id),
       ["loc-ndg-somerled"],
     );
+    assert.deepEqual(
+      catalog.kitchens.map((k) => k.id),
+      ["ndg", "st-leonard"],
+    );
     assert.equal(catalog.items.length, 10);
     assert.equal(catalog.legal.help, origin + "/contact");
     for (const page of [privacy, deletion, back]) {

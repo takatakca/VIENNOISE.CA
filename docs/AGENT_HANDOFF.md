@@ -1,5 +1,16 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## Viennoise · 10 décembre 2026 à 18 h 54 HNE
+
+**Production non finalisée. Avis « TERMINÉ — Viennoise » NON ENVOYÉ.** Continuer la [PR nº 1](https://github.com/takatakca/VIENNOISE.CA/pull/1). Voir le [ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) pour la tête après les derniers ajouts.
+
+- Le [premier lot](https://github.com/takatakca/VIENNOISE.CA/commit/75e7d8a295da271f946c9944b303ec880822a157) a ajouté l’image Docker dédiée, les retours de caisse, les reçus, l’isolation PostgreSQL, les contrôles de formats et trois essais PostgreSQL sur les desserts. [CI 48673770567](https://github.com/takatakca/VIENNOISE.CA/actions/runs/48673770567) réussie. Les lots Gâteaux Montréal d69e94b8 et 3b80c861 ont ensuite renforcé le panier web et la validation des hôtes. Les changements sont conservés.
+- Le [lot de97f856](https://github.com/takatakca/VIENNOISE.CA/commit/de97f8565efc587cdc796e5f58cb161926ec1e1d) applique aussi la validation web aux commandes mobiles de ce déploiement. Dix produits, un seul comptoir de caisse (NDG), retour d’application sans prétendre prouver un paiement, reçus et pages de confidentialité FR/EN adaptés. La [CI 48676008693](https://github.com/takatakca/VIENNOISE.CA/actions/runs/48676008693) a validé les trois tâches, 335 tests applicatifs et 18 tests PostgreSQL. L’image isolée a répondu à /healthz et onze routes sur chaque hôte simulé. Le service marchand est simulé.
+- Adresses corrigées après ces tests. Les réponses du 6 décembre propres à Viennoise retiennent NDG et Saint-Léonard. La liste de marques des autres sites reste intacte. Ne pas réutiliser les anciennes hypothèses concernant Hochelaga. L’offre et les commandes sur mesure font l’objet de la [reprise parallèle](https://github.com/takatakca/VIENNOISE.CA/issues/2#issuecomment-7604499128).
+- Prochaine opération dans [Coolify](https://coolify.takatak.ca/) avec une session opérateur. Relever l’affectation et l’image de restauration de chaque hôte. Préparer la préproduction isolée, puis valider le marchand et les tarifs par canal. Les vérifications [publiques](DEPLOYMENT.md) et [marchandes](VIENNOISE-VISUELS-PRIX.md) sont distinctes de la CI. Ne pas activer des ventes ni envoyer de courriel pendant les essais.
+
+---
+
 ## Gâteaux Montréal · 10 décembre 2026 à 18 h 47 HNE
 
 **Production en attente. Avis « TERMINÉ — Gâteaux Montréal » NON ENVOYÉ.** Viennoise et Gâteaux Montréal partagent [la PR nº 1](https://github.com/takatakca/VIENNOISE.CA/pull/1). Relire le [ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) avant de reprendre. Les deux correctifs conservent les changements du commit 75e7d8a2.

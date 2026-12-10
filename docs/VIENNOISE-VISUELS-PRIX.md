@@ -1,5 +1,15 @@
 # Viennoise — produits, visuels et prix vérifiés le 10 décembre 2026
 
+## 10 décembre 2026, 18 h 28 HNE — contrôle des produits dans le catalogue commun
+
+L’[inventaire public du réseau](https://pppmtl.com/api/public/clover-menu) portait la date du 10 décembre à 23 h 28 min 26 s UTC. Il contenait 195 articles contre 178 dans la copie du 29 octobre. Les données des dix références Viennoise, des quatre produits à l’étude et des cinq groupes de modificateurs examinés concordent avec la copie. Les autres articles du réseau n’ont pas été importés.
+
+- Le [gâteau Oréo](https://6280.cloveronline.com/menu/gateau-oreo-9PZ89C9Y5VJA0) est à **7,99 $** dans Clover et à **8,00 $** sur [ON2GO](https://on2go.ca/restaurants/gateaux-montreal/). Il s’agit du gâteau, distinct du cheesecake Oreo. Le contrôle des huit gâteaux refuse un prix de base ou un format divergent, y compris un écart de 0,01 $. Le coulis facultatif reste distinct.
+- L’inventaire commun présente deux articles entiers « au choix » à 60,00 $ et 58,95 $. Ils ne figurent pas dans les données de la vitrine publique [Amaretto](https://6280.cloveronline.com/menu/cheesecake-amaretto-CN917JJCM514Y) consultées. Leur présence dans le catalogue ne corrige pas le supplément de 58,33 $ des quatre cheesecakes à 8,25 $. Ne pas les ajouter en doublon. Le comptoir indiqué reste le 6284.
+- Le réseau liste aussi quatre candidats hors menu de marque, soit les cheesecakes Oreo et Fraise, 8,25 $ chaque, crêpe 10,00 $, gaufre 13,00 $. La présence dans l’inventaire partagé n’autorise aucune nouvelle fiche ni changement de canal de vente.
+
+---
+
 ## Mise à jour du 10 décembre 2026 à 17 h 57 HNE
 
 Les deux créations Canva sur fond jaune correspondent aux images **actuellement publiées par Clover** pour les mêmes produits. Les anciennes photos neutres du dépôt diffèrent. Les fichiers du menu utilisent maintenant les JPEG publics 1 500 × 1 125, convertis sans recadrage en WebP 960 × 720 et en cartes 400 × 300. Le poids cumulé des deux cartes passe de 58 934 à 38 234 octets. Le visuel Citron du marchand montre un autre gâteau en gros plan. La carte jaune en pointe de 516 × 387 est conservée.

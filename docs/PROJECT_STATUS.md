@@ -1,5 +1,11 @@
 # VIENNOISE.CA — Project status
 
+## 10 décembre 2026, 18 h 54 HNE
+
+**La production sert toujours la page d’attente.** Les trois tâches de la [CI de97f856](https://github.com/takatakca/VIENNOISE.CA/actions/runs/48676008693) ont réussi, y compris le serveur et l’image isolée. Sur le domaine public et www, les deux accueils répondent 200 et les 22 autres requêtes répondent 404. Voir [la dernière passation](AGENT_HANDOFF.md) pour la correction des adresses et [le ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) pour la CI du dernier SHA. La rédaction des pages de confidentialité reste à valider avant publication, notamment la boîte de contact du groupe. Aucun changement de production.
+
+---
+
 ## État prioritaire du 10 décembre 2026 à 17 h 57 HNE
 
 Le site public reste en attente. La [passation actuelle](AGENT_HANDOFF.md) et [le ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) remplacent les anciens SHA ci-dessous. Les deux cheesecakes entiers en écart sont à confirmer par téléphone. Dix pointes et huit gâteaux entiers sont contrôlés dans la PR. Le contrôle de version identifie désormais Viennoise. La cible historique `static-sites` reste à vérifier dans Coolify.

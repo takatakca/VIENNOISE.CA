@@ -115,10 +115,19 @@ describe("brand registry", () => {
     for (const b of franchise) expect(b.primary, b.id).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
-  it("puts every brand in its kitchens, and every brand at Hochelaga (owner, 2026-10-10)", () => {
+  it("keeps the two confirmed Viennoise addresses without changing the other brands", () => {
     expect(brandsInKitchen("ndg").length).toBeGreaterThan(10);
     expect(brandsInKitchen("st-leonard").length).toBeGreaterThan(10);
-    expect(brandsInKitchen("hochelaga").length).toBe(BRANDS.length);
+    const viennoise = BRANDS.find((b) => b.id === "viennoise")!;
+    expect(listKitchens(viennoise)).toEqual(["ndg", "st-leonard"]);
+    expect(defaultKitchen(viennoise, "hochelaga")).toBe("ndg");
+    expect(brandsInKitchen("hochelaga")).toHaveLength(BRANDS.length - 1);
+    expect(brandsInKitchen("hochelaga")).not.toContain(viennoise);
+    for (const data of [llmsTxt(viennoise), JSON.stringify(brandJsonLd(viennoise))]) {
+      expect(data).toContain("6280");
+      expect(data).toContain("5839");
+      expect(data).not.toMatch(/Hochelaga|3583 Rue Sainte-Catherine/i);
+    }
     expect(brandsInKitchen("ndg").some((b) => b.id === "popoulet")).toBe(false);
     const popoulet = BRANDS.find((b) => b.id === "popoulet")!;
     expect(listKitchens(popoulet)).toEqual(["st-leonard", "hochelaga"]);

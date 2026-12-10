@@ -1197,8 +1197,8 @@ export const BRANDS: Brand[] = [
     seoDish: { fr: "gâteaux et cheesecakes", en: "cakes and cheesecakes" },
     hook: { en: ["Craving", "cake?"], fr: ["Envie d’un", "gâteau ?"] },
     description: {
-      fr: `Gâteau Montréal (La Viennoise), c’est la pâtisserie du quartier : gâteaux Ferrero Rocher, red velvet, carotte, citron, Skor et cheesecakes, à la pointe ou entiers, préparés ${KITCHENS_FR}.`,
-      en: `Gâteau Montréal (La Viennoise) is the neighbourhood pastry shop: Ferrero Rocher, red velvet, carrot, lemon and Skor cakes and cheesecakes, by the slice or whole, made ${KITCHENS_EN}.`,
+      fr: "La Viennoise prépare ses gâteaux et ses cheesecakes à Notre-Dame-de-Grâce et à Saint-Léonard, à Montréal. Choisissez une pointe ou un gâteau entier et ajoutez votre coulis préféré.",
+      en: "La Viennoise makes cakes and cheesecakes in Notre-Dame-de-Grâce and Saint-Léonard, Montréal. Choose a slice or a whole cake and add your favourite sauce.",
     },
     about: {
       fr: [
@@ -1230,6 +1230,7 @@ export const BRANDS: Brand[] = [
       },
     ],
     heroItems: ["E7T25Y1XPHN3A", "Z68DXWMMA7B6W", "6JV0JDXBMS79A"],
+    // Viennoise confirmed two addresses on 2026-12-06. Keep the shared registry intact.
     kitchens: both(
       [
         {
@@ -1256,7 +1257,7 @@ export const BRANDS: Brand[] = [
           note: "Gâteau Montréal, operations suspended",
         },
       ],
-    ),
+    ).filter(({ kitchen }) => kitchen !== "hochelaga"),
     phone: null,
     email: null,
   },
@@ -1946,6 +1947,7 @@ export function uuidToBase64Url(uuid: string): string {
  * NDG is never shown or linked, owner's order).
  */
 export function listKitchens(site: Brand): KitchenId[] {
+  if (site.id === "viennoise") return site.kitchens.map((k) => k.kitchen);
   return site.id === "popoulet" ? ["st-leonard", "hochelaga"] : ["ndg", "st-leonard", "hochelaga"];
 }
 

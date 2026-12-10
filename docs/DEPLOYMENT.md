@@ -1,5 +1,23 @@
 # VIENNOISE.CA — Deployment record
 
+## 10 décembre 2026, 18 h 50 HNE — contrôle des deux hôtes depuis l’extérieur
+
+| Requête HTTPS en lecture seule | viennoise.ca | www.viennoise.ca |
+|---|---|---|
+| Accueil | 200, page d’attente | 200, page d’attente |
+| /menu, /order, /checkout, /contact | 4 × 404 | 4 × 404 |
+| /healthz, /robots.txt, /sitemap.xml | 3 × 404 | 3 × 404 |
+| /api/mobile/v1/catalog, /app-return.html | 2 × 404 | 2 × 404 |
+| /privacy.html, /data-deletion.html | 2 × 404 | 2 × 404 |
+
+Les accueils ont la même empreinte SHA-256 `8b19c3450b5d7e6097748f670348d44cafd6b30f2e746c2b98f40c1bc7326b3b`, 1 952 octets, `noindex, follow` et un lien vers [ON2GO](https://on2go.ca/restaurants/gateaux-montreal/). La santé de l’API de gestion Coolify a répondu 200 après plusieurs délais dépassés. La console renvoie 302 vers sa page de connexion. Cette réponse ne donne aucune information sur l’affectation des hôtes à l’application ou à `static-sites`.
+
+La CI construit le serveur puis une image distincte. Docker utilise un contexte limité aux sources, aux ressources publiques et aux fichiers de construction. La commande de test exécute l’image sans réseau externe, sous l’utilisateur node et avec un système de fichiers en lecture seule. La CI injecte volontairement un autre SHA au démarrage pour vérifier que le SHA de construction reste celui de /healthz. Le contrôle de la PR couvre 11 routes et /healthz par hôte, plus la redirection de navigation HTML de www vers le domaine canonique. La lecture de /app-return.html ne suit aucun lien d’application et ne crée aucune commande.
+
+**Prochaine opération.** Vérifier dans le panneau authentifié à quelle ressource aboutit chaque hôte et relever la version à restaurer. En préproduction, utiliser la source Git Viennoise, le Dockerfile du dépôt, le port 3000 et le SHA de construction complet. Conserver le domaine et la base de test distincts de la production. Vérifier le retour vers le même hôte pour les reçus et la session. Ne transmettre aucun identifiant au build.
+
+---
+
 ## Gâteaux Montréal et Viennoise · 10 décembre 2026 · accès de production
 
 Les deux hôtes [viennoise.ca](https://viennoise.ca/) et [www.viennoise.ca](https://www.viennoise.ca/) répondent 200 sur la page d’attente avec `noindex, follow`. Le lien mène à [ON2GO](https://on2go.ca/restaurants/gateaux-montreal/). Les deux réponses à `/healthz` sont 404. Les six autres codes 404 ci-dessous proviennent du contrôle de 17 h 57. Ils n’ont pas été reconfirmés pendant ce passage. Les deux onglets de la console indiquaient une connexion requise. Leur ouverture a expiré. Aucune ressource, sauvegarde ni version en service n’a pu être attestée dans le panneau.

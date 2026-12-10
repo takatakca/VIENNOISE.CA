@@ -58,19 +58,16 @@ describe("Viennoise mobile catalog", () => {
     expect(v.brands.map((b) => b.id)).toEqual(["viennoise"]);
     expect(v.locations.map((l) => l.id)).toEqual(["loc-ndg-somerled"]);
     expect(v.locations[0]?.address).toContain("6280");
-    expect(v.kitchens.map((k) => k.id)).toEqual(["ndg", "st-leonard", "hochelaga"]);
-    expect(v.kitchens.find((k) => k.id === "hochelaga")?.hours).toBeNull();
-    expect(v.brands[0]?.kitchens.find((k) => k.kitchen === "hochelaga")?.links).toEqual([]);
-    expect(
-      v.kitchens
-        .filter((k) => k.id !== "hochelaga")
-        .every((k) => k.hours?.opens === "11:00" && k.hours.closes === "23:00"),
-    ).toBe(true);
+    expect(v.kitchens.map((k) => k.id)).toEqual(["ndg", "st-leonard"]);
+    expect(v.brands[0]?.kitchens.map((k) => k.kitchen)).toEqual(["ndg", "st-leonard"]);
+    expect(v.kitchens.every((k) => k.hours?.opens === "11:00" && k.hours.closes === "23:00")).toBe(
+      true,
+    );
     expect(v.offers).toHaveLength(0);
     expect(v.checkout.card).toBe(false);
     expect(v.checkout.interac).toBe(false);
     expect(v.legal.help).toBe("https://viennoise.ca/contact");
-    expect(JSON.stringify(v)).not.toMatch(/pppmtl\.com|PPP Pizzeria|6284 Avenue/i);
+    expect(JSON.stringify(v)).not.toMatch(/pppmtl\.com|PPP Pizzeria|6284 Avenue|Hochelaga/i);
   });
 });
 
