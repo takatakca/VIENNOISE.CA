@@ -20,9 +20,11 @@ Aucune transaction, signature ou approbation Gmail. Avis « TERMINÉ — Gâteau
 
 ## 10 décembre 2026 — reprise après e12b794
 
+Code et visuels publiés dans la PR au SHA `f87ed3619f6572006104c723c6f3f495fa4a9519`. La CI 48658577950 a réussi ses deux tâches. Le build local a servi les sept routes vérifiées et toutes les images déclarées. Les 20 essais du panier (portion et entier pour chaque produit) ont réussi sur les tarifs du snapshot, y compris les deux écarts tarifaires documentés. Les deux fiches Clover confirment le supplément de 58,33 $.
+
 PR #1 en brouillon. Visuels, logo, prix et deux écarts de cheesecake dans [le rapprochement par produit](VIENNOISE-VISUELS-PRIX.md). Le menu, les fiches et les données structurées utilisent les visuels vérifiés. Le champ d’instructions a un libellé associé et les pages de franchise ont un accès clavier au contenu. Les demandes automatiques BMO exigent désormais un créancier configuré explicitement.
 
-Le domaine public renvoie HTTP 200 avec une page d’attente et la directive noindex. Les liens FR/EN ouvrent la fiche ON2GO, qui mène à Clover pour NDG. La vitrine Clover montre les dix desserts et indique le 6284. Prochaine étape commerciale : confirmer ce rattachement NDG et le tarif entier des cheesecakes. Prochaine étape technique : vérifier la cible de déploiement Mochahost/cPanel et l’environnement de préproduction du site. La CI PostgreSQL de e12b794 a réussi (run 48593105133). L’avis TERMINÉ reste NON ENVOYÉ.
+Le domaine public renvoie HTTP 200 avec une page d’attente et la directive noindex. Les liens FR/EN ouvrent la fiche ON2GO, qui mène à Clover pour NDG. La vitrine Clover montre les dix desserts et indique le 6284. Prochaine étape commerciale : confirmer ce rattachement NDG et le tarif entier des cheesecakes. Prochaine étape technique : identifier, par le domaine et le dépôt, l’application qui sert la page d’attente. Les notes historiques indiquent Mochahost/cPanel. L’enregistrement A observé pointe vers un bloc IP attribué à Contabo Inc. au registre ARIN. Aucun de ces indices ne désigne à lui seul le panneau de publication. Vérifier ensuite la branche, le SHA servi et l’environnement de préproduction. La CI PostgreSQL de e12b794 a réussi (run 48593105133). L’avis TERMINÉ reste NON ENVOYÉ.
 
 
 ## 2026-12-09 soir — reprise (Taktak / Claude)

@@ -2,6 +2,14 @@
 
 Signé Taktak (Claude). Statut : **NON FINALISÉ**. Rien n'est déployé, rien n'est fusionné, aucun achat. Le déploiement et la fusion attendent le « oui » de Matt.
 
+## Relevé du 10 décembre 2026 en fin d’après-midi
+
+Le logo Drive a été intégré et les dix visuels jaunes ont été inspectés, associés aux produits et intégrés au menu de la PR #1. Les sept exports haute résolution et les trois aperçus sont identifiés par produit dans [le relevé des prix et visuels](VIENNOISE-VISUELS-PRIX.md). La CI [48658577950](https://github.com/takatakca/VIENNOISE.CA/actions/runs/48658577950) est verte au commit `f87ed361`.
+
+Clover 6280 ouvre la vitrine On2GO à l’adresse affichée **6284** avenue Somerled. Les dix desserts y figurent. Les deux cheesecakes entiers reviennent à **66,58 $**, contre **60,00 $** au catalogue maître v3. L’adresse, le rattachement et le tarif entier sont à réconcilier avant le lancement. Le code liste aussi Hochelaga dans l’en-tête et les données structurées, sans horaire confirmé. Le nombre de cuisines à afficher demeure à arbitrer avec les sources propres à la marque.
+
+Le domaine affiche la page d’attente et pointe vers l’annuaire ON2GO. Le menu, le contact, le paiement, le fichier robots et le sitemap renvoient HTTP 404 sur le domaine lors de cette passe. En local, le serveur construit pour viennoise.ca sert ces routes. Le créancier BMO demandé dans la liste ci-dessous reste à confirmer. Le repli automatique sur le créancier PPP a été retiré du code et de l’exemple de configuration.
+
 ## A. Fait et vérifié
 | Contrôle | Résultat | Preuve |
 |---|---|---|

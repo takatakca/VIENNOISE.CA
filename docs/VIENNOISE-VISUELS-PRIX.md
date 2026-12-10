@@ -19,7 +19,7 @@ Les sept exports en pleine résolution correspondent visuellement aux aperçus C
 
 Pour la pistache, la page 2 de `DAGeH2voHW8` montre le gâteau sur fond blanc, sans bandeau. Candidate DoorDash à comparer avec le jeu de référence Po Poulet NDG avant toute publication marchande. Les dix pages jaunes sont destinées au site.
 
-Les huit gâteaux entiers du snapshot concordent avec le maître v3 à 58,95 $. Pour chaque cheesecake, 8,25 $ + 58,33 $ donnent 66,58 $, soit 6,58 $ au-dessus du maître. Le supplément correspondant au prix maître serait 51,75 $. Aucun tarif commercial modifié.
+Les huit gâteaux entiers du snapshot concordent avec le maître v3 à 58,95 $. Pour chaque cheesecake, 8,25 $ + 58,33 $ donnent 66,58 $, soit 6,58 $ au-dessus du maître. Les deux fiches publiques Clover affichent aussi 1 MCX à +0,00 $ et Gâteau Complet à +58,33 $. Le supplément correspondant au prix maître serait 51,75 $. Aucun tarif commercial modifié. [Pistache](https://6280.cloveronline.com/menu/cheesecake-pistache-6JV0JDXBMS79A) · [Amaretto](https://6280.cloveronline.com/menu/cheesecake-amaretto-CN917JJCM514Y)
 
 Le logo source `Logo La Viennoise.png` (197 × 146) est conservé à l’identique dans `public/brand/la-viennoise.png`. SHA-256 `745cc0c0caf23520ad79ad7417168095daf1ed49599b578d7ef9305393aa7e53`.
 
