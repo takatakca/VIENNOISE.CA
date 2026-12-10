@@ -4,27 +4,49 @@ import type { CloverItem } from "@/lib/integration/providers/clover/catalog";
 
 const CAKE = "VGCWJKAKCS26T";
 const CHEESECAKE = "78WHGYVS6KC46";
-const protectedItems = new Set(["CN917JJCM514Y", "6JV0JDXBMS79A"]);
+const cheesecakes = new Set(["CN917JJCM514Y", "6JV0JDXBMS79A"]);
+const cakes = new Set([
+  "Z68DXWMMA7B6W",
+  "E7T25Y1XPHN3A",
+  "XG8BV51VSMRG4",
+  "T12CC1Z7W38ZM",
+  "QBQDDD7V8TG68",
+  "9PZ89C9Y5VJA0",
+  "9VT6C1M23DNAR",
+  "PKW78B88KZHPY",
+]);
+const cakePrices = { group: CAKE, slice: 799, whole: 5895 };
+const cheesecakePrices = { group: CHEESECAKE, slice: 825, whole: 6000 };
 
 /**
- * The v3 pickup catalogue sets 825 / 6000 cents for the two Viennoise cheesecakes.
+ * Only the ten approved desserts use these v3 pickup prices (in cents).
  * Filter the actual config, never forge a price or change the shared POS. Keeping
  * the group required even when missing prevents a stale cart becoming a slice.
  * Used for both the site snapshot and the fresh inventory before payment.
  */
 export function pastryGroups(item: CloverItem, groups: ModifierGroup[]): ModifierGroup[] {
-  const guard = protectedItems.has(item.id);
+  const guard = cakes.has(item.id)
+    ? cakePrices
+    : cheesecakes.has(item.id)
+      ? cheesecakePrices
+      : null;
   const result = groups.map((group) => {
     if (group.id !== CAKE && group.id !== CHEESECAKE) return group;
     const choices = group.choices
       .filter((choice) => {
-        if (!guard || group.id !== CHEESECAKE) return true;
-        if (item.price !== 825 || group.min !== 1 || group.max !== 1 || choice.priceDelta === null)
+        if (!guard) return true;
+        if (group.id !== guard.group) return false;
+        if (
+          item.price !== guard.slice ||
+          group.min !== 1 ||
+          group.max !== 1 ||
+          choice.priceDelta === null
+        )
           return false;
         const total = item.price + Math.round(choice.priceDelta * 100);
         return (
-          (choice.id === "1-mcx" && total === 825) ||
-          (choice.id === "gateau-complet" && total === 6000)
+          (choice.id === "1-mcx" && total === guard.slice) ||
+          (choice.id === "gateau-complet" && total === guard.whole)
         );
       })
       .map((choice) => {
@@ -36,10 +58,10 @@ export function pastryGroups(item: CloverItem, groups: ModifierGroup[]): Modifie
       });
     return { ...group, labelFr: "Format", labelEn: "Size", choices };
   });
-  if (guard && !result.some((group) => group.id === CHEESECAKE && group.choices.length > 0)) {
+  if (guard && !result.some((group) => group.id === guard.group && group.choices.length > 0)) {
     return [
       {
-        id: CHEESECAKE,
+        id: guard.group,
         labelFr: "Format",
         labelEn: "Size",
         required: true,
@@ -47,7 +69,7 @@ export function pastryGroups(item: CloverItem, groups: ModifierGroup[]): Modifie
         max: 1,
         choices: [],
       },
-      ...result.filter((g) => g.id !== CHEESECAKE),
+      ...result.filter((g) => g.id !== guard.group),
     ];
   }
   return result;

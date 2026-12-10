@@ -7,25 +7,39 @@ import { getOrderById, type OrderView } from "@/lib/orders/orders.functions";
 import { statusLabel } from "@/lib/orders/status-mapping";
 import { locationById } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
+import { useBrand } from "@/context/brand";
 
 export const Route = createFileRoute("/orders/$orderId")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `Order #${params.orderId} | PPP Pizzeria` },
-      { name: "robots", content: "noindex" },
-      { name: "description", content: "View your PPP order receipt and live status." },
-      { property: "og:title", content: `PPP Order #${params.orderId}` },
-      { property: "og:description", content: "Your PPP order receipt." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl(`/orders/${params.orderId}`) }],
-  }),
+  head: () => {
+    const brand = currentBrand();
+    const title =
+      brand.id === "ppp" ? `Order receipt | ${brand.name}` : `Reçu de commande | ${brand.name}`;
+    const description =
+      brand.id === "ppp"
+        ? `View your ${brand.name} receipt and order status.`
+        : `Consultez votre reçu et suivez votre commande chez ${brand.name}.`;
+    return {
+      meta: [
+        { title },
+        { name: "robots", content: "noindex" },
+        { name: "referrer", content: "no-referrer" },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/orders") }],
+    };
+  },
   component: OrderReceiptPage,
 });
 
 function OrderReceiptPage() {
   const { orderId } = Route.useParams();
+  const brand = useBrand();
+  const supportPath = brand.id === "ppp" ? "/support/order" : "/contact";
   const { lang, t, tr, reorderToCart, clearCart } = usePPP();
   const [order, setOrder] = useState<OrderView | null>(null);
   const [error, setError] = useState(false);
@@ -35,16 +49,24 @@ function OrderReceiptPage() {
 
   useEffect(() => {
     setPaidReturn(new URLSearchParams(window.location.search).get("paid") === "1");
-  }, []);
+    setOrder(null);
+    setError(false);
+    clearedPaidCart.current = false;
+  }, [orderId]);
 
   // Preserve the cart unless this is a fresh Clover return AND the server confirms payment.
   // Opening an old paid receipt must not erase a new shopping cart.
   useEffect(() => {
-    if (paidReturn && order?.paymentStatus === "PAID" && !clearedPaidCart.current) {
+    if (
+      paidReturn &&
+      order?.id === orderId &&
+      order.paymentStatus === "PAID" &&
+      !clearedPaidCart.current
+    ) {
       clearedPaidCart.current = true;
       clearCart();
     }
-  }, [paidReturn, order?.paymentStatus, clearCart]);
+  }, [paidReturn, orderId, order?.id, order?.paymentStatus, clearCart]);
 
   useEffect(() => {
     let alive = true;
@@ -107,7 +129,7 @@ function OrderReceiptPage() {
             )}
           </p>
           <Link
-            to="/support/order"
+            to={supportPath}
             className="mt-5 inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase leading-none focus-ppp hover:border-primary"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -118,12 +140,28 @@ function OrderReceiptPage() {
     );
   }
 
-  if (error || (!order && !error)) {
+  if ((!order || order.id !== orderId) && !error) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 pt-24 pb-24 sm:px-6 lg:pt-32">
+        <p role="status">
+          {t("Loading your receipt…", "Chargement de votre reçu…", "Cargando tu recibo…")}
+        </p>
+      </main>
+    );
+  }
+
+  if (error) {
     return (
       <main className="mx-auto max-w-3xl px-4 pt-24 pb-24 sm:px-6 lg:pt-32">
         <div className="border border-border bg-card p-8 text-center">
           <p className="font-display text-2xl uppercase leading-none">{tr("orders.notFound")}</p>
-          <p className="mt-2 text-sm text-muted-foreground">{tr("orders.lookupHint")}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Open the receipt in the browser you used to order or sign in to the same account.",
+              "Ouvrez le reçu dans le navigateur utilisé pour commander ou connectez-vous au même compte.",
+              "Abre el recibo en el navegador que usaste para pedir o inicia sesión con la misma cuenta.",
+            )}
+          </p>
           <Link
             to="/orders"
             className="mt-5 inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase leading-none focus-ppp hover:border-primary"
@@ -139,6 +177,16 @@ function OrderReceiptPage() {
   if (!order) return null;
 
   const location = locationById(order.locationId);
+  const pickupName =
+    brand.id === "ppp"
+      ? (location?.displayName ?? order.locationId)
+      : location
+        ? `${brand.name} — ${location.neighborhood}`
+        : brand.name;
+  const money = (cents: number) =>
+    lang === "fr"
+      ? `${(cents / 100).toFixed(2).replace(".", ",")} $`
+      : `$${(cents / 100).toFixed(2)}`;
   const date = new Date(order.createdAt).toLocaleString(
     lang === "fr" ? "fr-CA" : lang === "es" ? "es" : "en-CA",
     { month: "long", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" },
@@ -167,9 +215,9 @@ function OrderReceiptPage() {
       <article className="panel-in border border-border bg-card">
         <div className="border-b border-border p-6">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {tr("orders.receipt")}
+            {brand.name} · {tr("orders.receipt")}
           </p>
-          <h1 className="mt-2 font-display text-4xl uppercase leading-none">
+          <h1 className="mt-2 break-words font-display text-4xl uppercase leading-none">
             {tr("orders.orderNumber")} #{order.orderNumber ?? order.id}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -193,23 +241,20 @@ function OrderReceiptPage() {
           {order.paymentStatus === "UNPAID" && order.interac && order.status !== "CANCELLED" && (
             <div className="mt-4 border-2 border-primary p-4 text-sm">
               <p className="font-display text-xl uppercase leading-none">
-                {t(
-                  `Interac e-Transfer: $${(order.interac.amount / 100).toFixed(2)}`,
-                  `Virement Interac : ${(order.interac.amount / 100).toFixed(2).replace(".", ",")} $`,
-                  `Transferencia Interac: $${(order.interac.amount / 100).toFixed(2)}`,
-                )}
+                {t("Interac e-Transfer", "Virement Interac", "Transferencia Interac")}{" "}
+                {money(order.interac.amount)}
               </p>
               <p className="mt-2">
                 {order.interac.status === "requested"
                   ? t(
-                      "PPP Pizzeria sent you the request. Accept it in your bank app or from the email.",
-                      "PPP Pizzeria vous a envoyé la demande. Acceptez-la dans votre application bancaire ou depuis le courriel.",
-                      "PPP Pizzeria te envió la solicitud. Acéptala en tu app bancaria o desde el correo.",
+                      `${brand.name} sent you an Interac request. Check the amount in your banking app.`,
+                      `${brand.name} vous a envoyé une demande Interac. Vérifiez le montant dans votre application bancaire.`,
+                      `${brand.name} te envió una solicitud Interac. Comprueba el importe en tu aplicación bancaria.`,
                     )
                   : t(
-                      "PPP Pizzeria is sending you an Interac e-Transfer request by email. Accept it in your bank app.",
-                      "PPP Pizzeria vous envoie une demande de virement Interac par courriel. Acceptez-la dans votre application bancaire.",
-                      "PPP Pizzeria te envía una solicitud de transferencia Interac por correo. Acéptala en tu app bancaria.",
+                      `Your Interac request from ${brand.name} is pending.`,
+                      `La demande Interac de ${brand.name} est en attente.`,
+                      `La solicitud Interac de ${brand.name} está pendiente.`,
                     )}
               </p>
               {order.interac.payUrl && (
@@ -263,9 +308,7 @@ function OrderReceiptPage() {
                 {order.orderType === "DELIVERY" ? tr("orders.deliveryTo") : tr("orders.pickupAt")}
               </dt>
               <dd className="mt-1 text-sm text-muted-foreground">
-                {order.orderType === "DELIVERY"
-                  ? (order.deliveryAddress ?? "—")
-                  : (location?.displayName ?? order.locationId)}
+                {order.orderType === "DELIVERY" ? (order.deliveryAddress ?? "—") : pickupName}
               </dd>
             </div>
           </dl>
@@ -290,25 +333,36 @@ function OrderReceiptPage() {
           <dl className="mt-6 space-y-2 border-t border-border pt-4">
             <div className="flex justify-between text-sm">
               <dt className="text-muted-foreground">{tr("orders.subtotal")}</dt>
-              <dd>${(order.subtotal / 100).toFixed(2)}</dd>
+              <dd>{money(order.subtotal)}</dd>
             </div>
+            {order.deliveryFee > 0 && (
+              <div className="flex justify-between text-sm">
+                <dt className="text-muted-foreground">
+                  {t("Delivery fee", "Frais de livraison", "Gastos de envío")}
+                </dt>
+                <dd>{money(order.deliveryFee)}</dd>
+              </div>
+            )}
             <div className="flex justify-between text-sm">
               <dt className="text-muted-foreground">{tr("orders.tax")}</dt>
-              <dd className="text-muted-foreground">
-                {t(
-                  "Confirmed by the restaurant",
-                  "Confirmées par le restaurant",
-                  "Confirmados por el restaurante",
-                )}
+              <dd>
+                {order.tax === null
+                  ? t("Pending", "À confirmer", "Por confirmar")
+                  : money(order.tax)}
               </dd>
             </div>
+            {order.tip > 0 && (
+              <div className="flex justify-between text-sm">
+                <dt className="text-muted-foreground">{t("Tip", "Pourboire", "Propina")}</dt>
+                <dd>{money(order.tip)}</dd>
+              </div>
+            )}
             <div className="flex items-baseline justify-between border-t border-border pt-3">
               <dt className="font-display text-xl uppercase leading-none">{tr("orders.total")}</dt>
               <dd className="font-display text-3xl leading-none">
-                $
-                {order.total !== null
-                  ? (order.total / 100).toFixed(2)
-                  : `${(order.subtotal / 100).toFixed(2)}+`}
+                {order.total === null
+                  ? t("Pending", "À confirmer", "Por confirmar")
+                  : money(order.total)}
               </dd>
             </div>
           </dl>
@@ -323,7 +377,7 @@ function OrderReceiptPage() {
               {tr("orders.reorder")}
             </button>
             <Link
-              to="/support/order"
+              to={supportPath}
               className="inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase leading-none focus-ppp hover:border-primary"
             >
               {tr("help.myOrder")}

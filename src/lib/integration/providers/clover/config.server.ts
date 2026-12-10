@@ -9,9 +9,7 @@
  */
 import { mappingForLocation } from "@/config/integration-locations";
 import { durableOrderStoreConfigured } from "@/lib/orders/database.server";
-import { SITE_URL } from "@/config/site";
-import { DEFAULT_BRAND_ID } from "@/config/brands";
-import { currentBrandId, currentIsPreview, currentOrigin } from "@/lib/brand/current";
+import { viennoisePublicOrigin } from "@/lib/brand/public-origin.server";
 import { optionalCredential } from "@/lib/integration/core/credentials.server";
 import { QUEBEC_TAX_RATES, type CloverTaxRate } from "./checkout";
 
@@ -74,7 +72,7 @@ export function cloverCheckoutConfigured(locationId: string): boolean {
 }
 
 export function siteBaseUrl(): string {
-  return (optionalCredential("PUBLIC_SITE_URL") ?? SITE_URL).replace(/\/+$/, "");
+  return viennoisePublicOrigin();
 }
 
 export function printWebOrders(): boolean {

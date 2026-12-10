@@ -113,3 +113,25 @@ jobs:
         env:
           PPP_TEST_DATABASE_URL: postgres://ppp_ci_role:ppp-ci-tenant-test-password@127.0.0.1:5432/postgres
         run: bunx vitest run src/lib/orders/__tests__/durable-orders.pg.test.ts src/lib/delivery/__tests__/dispatch.pg.test.ts src/lib/payments/__tests__/interac.pg.test.ts src/lib/payments/bmo/__tests__/bmo.pg.test.ts
+
+  viennoise-container:
+    name: Viennoise container, isolated startup and HTTP checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the dedicated image from the tested Git revision
+        run: docker build --build-arg SOURCE_COMMIT="$GITHUB_SHA" --tag viennoise-ci .
+      - name: Exercise the final image without network access or merchant credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          container="$(docker run -d --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m \
+            --cap-drop ALL --security-opt no-new-privileges=true \
+            -e SOURCE_COMMIT=0000000000000000000000000000000000000000 viennoise-ci)"
+          trap 'docker logs "$container" || true; docker rm -f "$container" >/dev/null' EXIT
+          test "$(docker inspect --format '{{.Config.User}}' "$container")" = node
+          docker exec -i "$container" node --input-type=module - --container "$GITHUB_SHA" < scripts/verify-viennoise.mjs
+          docker exec "$container" curl -fsS --max-time 4 http://127.0.0.1:3000/healthz

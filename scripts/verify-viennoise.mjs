@@ -4,20 +4,23 @@ import { spawn, execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 
 const live = process.argv[2] === "--live";
-const sha = live
-  ? process.argv[3]
-  : execFileSync("git", ["rev-parse", "--verify", "HEAD"], { encoding: "utf8" }).trim();
+const container = process.argv[2] === "--container";
+const sha =
+  live || container
+    ? process.argv[3]
+    : execFileSync("git", ["rev-parse", "--verify", "HEAD"], { encoding: "utf8" }).trim();
 assert.match(sha ?? "", /^[0-9a-f]{40}$/, "Expected an exact build revision");
-const port = "38147";
+const port = container ? "3000" : "38147";
 const local = "http://127.0.0.1:" + port;
 const origin = "https://viennoise.ca";
 const host = "viennoise.ca";
-const worker = live
-  ? null
-  : spawn(process.execPath, [".output/server/index.mjs"], {
-      env: { NODE_ENV: "production", HOST: "127.0.0.1", PORT: port },
-      stdio: "inherit",
-    });
+const worker =
+  live || container
+    ? null
+    : spawn(process.execPath, [".output/server/index.mjs"], {
+        env: { NODE_ENV: "production", HOST: "127.0.0.1", PORT: port },
+        stdio: "inherit",
+      });
 
 async function read(path, domain = host) {
   const url = (live ? "https://" + domain : local) + path;
@@ -33,16 +36,17 @@ async function read(path, domain = host) {
 }
 
 try {
-  if (worker) {
+  if (!live) {
     for (let i = 0; i < 50; i++) {
-      assert.equal(worker.exitCode, null, "Nitro stopped during startup");
+      if (worker) assert.equal(worker.exitCode, null, "Nitro stopped during startup");
       try {
         const r = await fetch(local + "/healthz", {
           signal: AbortSignal.timeout(1500),
           redirect: "manual",
         });
         await r.body?.cancel();
-        break;
+        if (r.ok) break;
+        await delay(200);
       } catch {
         await delay(200);
       }
@@ -53,27 +57,30 @@ try {
     assert.equal(health.service, "viennoise");
     assert.equal(health.status, "ok");
     assert.equal(health.commit, sha, domain + " has the wrong build");
+    const [home, menu, order, contact, checkout, sitemap, robots] = await Promise.all(
+      ["/", "/menu", "/order", "/contact", "/checkout", "/sitemap.xml", "/robots.txt"].map((path) =>
+        read(path, domain),
+      ),
+    );
+    for (const html of [home, menu, order, contact, checkout]) {
+      assert.match(html, /<html\b/i);
+      assert.doesNotMatch(html, /Notre nouveau site arrive bientôt/i);
+    }
+    assert(menu.includes(origin + "/menu"), "Menu URL missing");
+    for (const name of ["Cheesecake Pistache", "Cheesecake Amaretto"])
+      assert(menu.includes(name), name + " missing");
+    for (const path of ["/", "/menu", "/order", "/contact"])
+      assert(sitemap.includes("<loc>" + origin + path + "</loc>"), path + " missing in sitemap");
+    assert(
+      robots.includes("Sitemap: " + origin + "/sitemap.xml"),
+      "robots points to the wrong site",
+    );
   }
-  const [home, menu, order, contact, checkout, sitemap, robots] = await Promise.all(
-    ["/", "/menu", "/order", "/contact", "/checkout", "/sitemap.xml", "/robots.txt"].map((path) =>
-      read(path),
-    ),
-  );
-  for (const html of [home, menu, order, contact, checkout]) {
-    assert.match(html, /<html\b/i);
-    assert.doesNotMatch(html, /Notre nouveau site arrive bientôt/i);
-  }
-  assert(menu.includes(origin + "/menu"), "Menu URL missing");
-  for (const name of ["Cheesecake Pistache", "Cheesecake Amaretto"])
-    assert(menu.includes(name), name + " missing");
-  for (const path of ["/", "/menu", "/order", "/contact"])
-    assert(sitemap.includes("<loc>" + origin + path + "</loc>"), path + " missing in sitemap");
-  assert(robots.includes("Sitemap: " + origin + "/sitemap.xml"), "robots points to the wrong site");
   console.log(
     "Viennoise",
-    live ? "public" : "CI loopback",
+    live ? "public" : container ? "isolated image" : "CI loopback",
     sha,
-    "verified on both health endpoints and seven routes",
+    "verified health and seven routes on each host",
   );
 } finally {
   worker?.kill();

@@ -35,6 +35,42 @@ describe("Viennoise pickup sizes, v3 and the Clover price check", () => {
       }
     }
   });
+  it("rejects stale or absent formats for all eight cakes without changing valid slice prices", () => {
+    const cake = "VGCWJKAKCS26T";
+    const cakes = products.filter((item) => pastrySize(item)?.id === cake);
+    expect(cakes).toHaveLength(8);
+    for (const item of cakes) {
+      const inventory = structuredClone(cloverSnapshot);
+      const product = inventory.items.find((p) => p.id === item.cloverItemId)!;
+      const price = (selections: Record<string, string>) =>
+        priceCloverCart(
+          [{ siteItemId: item.id, quantity: 1, notes: "", selections }],
+          inventory,
+          cloverSlotFor,
+        );
+      const piece = { [cake]: "1-mcx" };
+      const entire = { [cake]: "gateau-complet" };
+      product.price = 800;
+      expect(price(piece)).toMatchObject({ ok: false, code: "menu_changed" });
+      expect(price(entire).ok).toBe(false);
+      expect(price({}).ok).toBe(false);
+      product.price = 799;
+      const size = inventory.modifierGroups.find((g) => g.id === cake)!;
+      size.modifiers.find((m) => m.slug === "gateau-complet")!.price += 1;
+      expect(price(entire).ok).toBe(false);
+      expect(price(piece)).toMatchObject({ ok: true, subtotal: 799 });
+      expect(price({ ...piece, RTF1T0AZ71C4M: "extra-coulis-fraise" })).toMatchObject({
+        ok: true,
+        subtotal: 945,
+      });
+      size.min = 0;
+      expect(price({}).ok).toBe(false);
+      expect(price(piece).ok).toBe(false);
+      product.modifierGroupIds = product.modifierGroupIds.filter((id) => id !== cake);
+      expect(price({}).ok).toBe(false);
+      expect(price(entire).ok).toBe(false);
+    }
+  });
   it.each(["cheesecake-amaretto", "cheesecake-pistache"])(
     "protects %s from stale prices, missing sizes and stale carts",
     (id) => {

@@ -11,9 +11,14 @@ import { resetCloverCachesForTests } from "@/lib/integration/providers/clover/ap
 import { handleCloverHostedCheckoutWebhook } from "@/lib/integration/providers/clover/webhook";
 import { defaultSelections, toggleChoice } from "@/lib/modifiers";
 import { closePppDatabaseForTests, pppDatabasePool, pppTenantId } from "../database.server";
-import { loadDurableOrder, runCloverFulfillment } from "../durable-orders.server";
+import {
+  listDurableOrders,
+  loadDurableOrder,
+  runCloverFulfillment,
+} from "../durable-orders.server";
 import { resetIdempotencyForTests } from "../idempotency";
 import {
+  type CheckoutRequest,
   createOrder,
   getOrderById,
   listOrdersOfTakatakCustomer,
@@ -50,6 +55,7 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
   let payment = "";
   let cloverOrder = "";
   let paymentHref = "";
+  let checkoutBody: unknown;
   let title = "";
   let printed = 0;
   let titleFailures = 0;
@@ -63,6 +69,7 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
     payment = `PAY_${id}`;
     cloverOrder = `ORDER_${id}`;
     paymentHref = `https://checkout.clover.com/pay/${session}`;
+    checkoutBody = undefined;
     title = "";
     printed = 0;
     titleFailures = 0;
@@ -85,6 +92,7 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
             headers: { "content-type": "application/json" },
           });
         if (u.includes("/invoicingcheckoutservice/v1/checkouts")) {
+          checkoutBody = JSON.parse(String(init?.body));
           return json(200, { href: paymentHref, checkoutSessionId: session, expirationTime: 1 });
         }
         if (u.includes(`/payments/${payment}`)) {
@@ -124,11 +132,11 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
     await closePppDatabaseForTests();
   });
 
-  async function checkout() {
-    const created = createOrder({
+  function pickup(lines: CheckoutRequest["lines"]): CheckoutRequest {
+    return {
       locationId: "loc-ndg-somerled",
       orderType: "PICKUP",
-      lines: [{ itemId: PITA, quantity: 1, notes: "", selections: pitaCombo() }],
+      lines,
       customer: {
         customerId: null,
         takatakCustomerId: null,
@@ -139,7 +147,15 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
       },
       deliveryAddress: null,
       notes: "",
-    });
+    };
+  }
+
+  async function checkout(
+    lines: CheckoutRequest["lines"] = [
+      { itemId: PITA, quantity: 1, notes: "", selections: pitaCombo() },
+    ],
+  ) {
+    const created = createOrder(pickup(lines));
     if (!created.ok) throw new Error(`order not created: ${created.error.code}`);
     return { created: created.data, submitted: await submitOrder(created.data.id) };
   }
@@ -156,13 +172,113 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
     const t = Math.floor(Date.now() / 1000);
     const v1 = createHmac("sha256", "whsec_test").update(`${t}.${raw}`).digest("hex");
     return handleCloverHostedCheckoutWebhook(
-      new Request("https://pppmtl.com/api/public/webhooks/clover", {
+      new Request("https://viennoise.ca/api/public/webhooks/clover", {
         method: "POST",
         body: raw,
         headers: { "clover-signature": `t=${t},v1=${v1}` },
       }),
     );
   }
+
+  function pastries(cheesecakeSize: string): CheckoutRequest["lines"] {
+    return [
+      {
+        itemId: "cheesecake-amaretto",
+        quantity: 1,
+        notes: "",
+        selections: { "78WHGYVS6KC46": cheesecakeSize },
+      },
+      {
+        itemId: "gateau-carotte",
+        quantity: 1,
+        notes: "",
+        selections: { VGCWJKAKCS26T: "gateau-complet" },
+      },
+    ];
+  }
+
+  it("persists both Viennoise sizes and handles a signed Clover replay after a restart", async () => {
+    vi.stubEnv("PUBLIC_SITE_URL", "https://viennoise.ca");
+    const { created, submitted } = await checkout(pastries("1-mcx"));
+    expect(submitted).toMatchObject({
+      ok: true,
+      data: { subtotal: 6720, paymentUrl: paymentHref },
+    });
+    expect(checkoutBody).toMatchObject({
+      redirectUrls: {
+        success: `https://viennoise.ca/orders/${created.id}?paid=1`,
+        failure: "https://viennoise.ca/checkout?payment=failed",
+        cancel: "https://viennoise.ca/checkout?payment=cancelled",
+      },
+      shoppingCart: {
+        lineItems: [
+          { name: "Cheesecake Amaretto", note: "1 MCX", price: 825, unitQty: 1 },
+          { name: "Gâteau Carotte", note: "Gâteau Complet", price: 5895, unitQty: 1 },
+        ],
+      },
+    });
+
+    restart();
+    const items = [
+      {
+        productId: "cheesecake-amaretto",
+        unitPrice: 825,
+        modifiers: [{ choiceId: "1-mcx", priceDelta: 0 }],
+      },
+      {
+        productId: "gateau-carotte",
+        unitPrice: 799,
+        modifiers: [{ choiceId: "gateau-complet", priceDelta: 5096 }],
+      },
+    ];
+    expect(await loadDurableOrder(created.id)).toMatchObject({
+      items,
+      subtotal: 6720,
+      status: "SUBMITTED",
+      paymentStatus: "UNPAID",
+      providerOrderId: session,
+    });
+    expect((await webhook({ merchantId: "OTHER" })).status).toBe(401);
+    expect((await loadDurableOrder(created.id))?.paymentStatus).toBe("UNPAID");
+    expect(printed).toBe(0);
+    const first = await webhook();
+    expect(first.status).toBe(200);
+    expect(await first.json()).toMatchObject({ applied: true, duplicate: false });
+    expect(printed).toBe(1);
+
+    restart();
+    expect(await (await webhook()).json()).toMatchObject({ applied: true, duplicate: true });
+    expect(await loadDurableOrder(created.id)).toMatchObject({
+      items,
+      subtotal: 6720,
+      status: "ACCEPTED",
+      paymentStatus: "PAID",
+      providerPaymentId: payment,
+      paymentUrl: null,
+    });
+    expect(calls.filter((u) => u.includes("/checkouts"))).toHaveLength(1);
+    expect(printed).toBe(1);
+  });
+
+  it("refuses the entire mixed cart when the Viennoise cheesecake size is stale", async () => {
+    // A valid carrot cake must not be ordered alone when the old $66.58 cheesecake is refused.
+    expect(createOrder(pickup(pastries("gateau-complet")))).toMatchObject({
+      ok: false,
+      error: { code: "menu_changed" },
+    });
+    expect(calls).toHaveLength(0);
+    expect(await listDurableOrders(1)).toHaveLength(0);
+  });
+
+  it("does not send an unmapped Saint-Léonard pastry order to the NDG merchant", async () => {
+    const request = { ...pickup(pastries("1-mcx")), locationId: "loc-saint-leonard" };
+    expect(createOrder(request)).toMatchObject({
+      ok: false,
+      error: { code: "location_not_mapped" },
+    });
+    expect(calls).toHaveLength(0);
+    expect(await listDurableOrders(1)).toHaveLength(0);
+  });
 
   it("stores the order before the redirect and finds it again after a restart", async () => {
     const { created, submitted } = await checkout();

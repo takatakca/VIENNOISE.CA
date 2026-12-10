@@ -9,6 +9,7 @@
  * Register this redirect URI with BMO:  <PUBLIC_SITE_URL>/auth/bmo/callback
  */
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
+import { viennoisePublicOrigin } from "@/lib/brand/public-origin.server";
 import { adminRequestAuthorized } from "@/lib/security/admin.server";
 import { cookieFrom, setCookieHeader, signValue, verifyValue } from "@/lib/security/signed-cookie";
 import {
@@ -37,7 +38,7 @@ export interface BmoTokens {
 }
 
 const env = (k: string) => process.env[k]?.trim() || "";
-const siteUrl = () => (env("PUBLIC_SITE_URL") || "https://pppmtl.com").replace(/\/+$/, "");
+const siteUrl = viennoisePublicOrigin;
 export const bmoRedirectUri = () => `${siteUrl()}/auth/bmo/callback`;
 
 function derivedKey(purpose: string): Buffer | null {
