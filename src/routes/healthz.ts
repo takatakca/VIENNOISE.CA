@@ -3,18 +3,16 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 
-declare const __PPP_BUILD_COMMIT__: string | null;
+declare const __VIENNOISE_BUILD_COMMIT__: string | null;
 
 export const Route = createFileRoute("/healthz")({
   server: {
     handlers: {
       GET: async () => {
-        // Coolify can supply the deployed revision only to the running container.
-        const runtime = process.env["SOURCE_COMMIT"]?.trim();
-        const commit =
-          __PPP_BUILD_COMMIT__ ?? (runtime && /^[a-f0-9]{40}$/i.test(runtime) ? runtime : null);
+        // An old image must never claim a newer revision from its runtime environment.
+        const commit = __VIENNOISE_BUILD_COMMIT__;
         return Response.json(
-          { status: "ok", service: "pppmtl", commit },
+          { status: "ok", service: "viennoise", commit },
           {
             headers: {
               "Cache-Control": "no-store",
