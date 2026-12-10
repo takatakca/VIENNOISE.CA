@@ -5,6 +5,7 @@ import { usePPP } from "@/context/ppp-store";
 import { useVoiceSearch } from "@/hooks/use-voice-search";
 import { categories, type MenuItem } from "@/data/menu";
 import { useBrand } from "@/context/brand";
+import { pastryMoney, pastrySize } from "@/lib/brand/pastry-formats";
 import { brandItems } from "@/lib/brand/facts";
 import { ItemSheet } from "@/components/order/item-sheet";
 import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
@@ -334,7 +335,12 @@ export function SearchOverlay() {
                           }}
                           className="press-tap card-lift group flex w-full items-center gap-3 border border-border bg-card p-2 text-left transition-colors hover:border-primary focus-ppp"
                         >
-                          <MenuImage src={item.image} alt="" variant="search" />
+                          <MenuImage
+                            src={item.thumbnail ?? item.image}
+                            fit={item.imageFit}
+                            alt=""
+                            variant="search"
+                          />
                           <span className="min-w-0 flex-1">
                             <span className="block font-display text-lg uppercase leading-tight">
                               <Highlighted
@@ -348,7 +354,16 @@ export function SearchOverlay() {
                           </span>
                           {item.price !== null && (
                             <span className="shrink-0 font-display text-lg">
-                              ${item.price.toFixed(2)}
+                              {catalog && pastrySize(item) ? (
+                                <>
+                                  {pastryMoney(item.price, lang)}
+                                  <span className="block font-sans text-xs">
+                                    {t("per slice", "la pointe")}
+                                  </span>
+                                </>
+                              ) : (
+                                `$${item.price.toFixed(2)}`
+                              )}
                             </span>
                           )}
                           <ArrowRight className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-hover:translate-x-1" />

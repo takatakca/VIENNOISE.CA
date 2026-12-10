@@ -2,6 +2,7 @@
  * Clover option groups as the site's modifier groups. Pure: the overlay uses it with the committed snapshot,
  * the server with the live Clover inventory, so the browser and the server always agree on ids and rules.
  */
+import { pastryGroups } from "@/lib/brand/pastry-formats";
 import type { ModifierGroup } from "@/data/catalog-types";
 import { displayGroupName, displayName, groupNameEn, type CloverInventory } from "./catalog";
 
@@ -69,7 +70,7 @@ export function siteGroupsFor(inventory: CloverInventory, cloverItemId: string):
     ];
   });
   const tier = (g: ModifierGroup) => (g.required ? 0 : 1);
-  return groups
+  return pastryGroups(item, groups)
     .map((g, i) => ({ g, i }))
     .sort(
       (a, b) =>

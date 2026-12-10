@@ -22,6 +22,7 @@ import {
   brandItems,
   primaryOrderUrl,
 } from "@/lib/brand/facts";
+import { pastryPrices } from "@/lib/brand/pastry-formats";
 import type { MenuItem } from "@/data/menu";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -30,15 +31,25 @@ function abs(origin: string, path: string) {
   return path.startsWith("http") ? path : `${origin}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
-function menuItemLd(origin: string, item: MenuItem) {
+function menuItemLd(origin: string, item: MenuItem, brand: Brand) {
+  const formats = brand.id === "viennoise" ? pastryPrices(item) : [];
   return {
     "@type": "MenuItem",
     name: item.nameFr,
     ...(item.descriptionFr ? { description: item.descriptionFr } : {}),
     ...(item.image ? { image: abs(origin, item.image) } : {}),
-    ...(item.price !== null
-      ? { offers: { "@type": "Offer", price: item.price.toFixed(2), priceCurrency: "CAD" } }
-      : {}),
+    ...(formats.length
+      ? {
+          offers: formats.map((size) => ({
+            "@type": "Offer",
+            name: size.fr,
+            price: size.price.toFixed(2),
+            priceCurrency: "CAD",
+          })),
+        }
+      : item.price !== null
+        ? { offers: { "@type": "Offer", price: item.price.toFixed(2), priceCurrency: "CAD" } }
+        : {}),
   };
 }
 
@@ -79,7 +90,8 @@ export function brandJsonLd(brand: Brand) {
       telephone: phone.e164,
       ...(brand.logo ? { logo: abs(origin, brand.logo) } : {}),
       ...(heroImages.length ? { image: heroImages } : {}),
-      servesCuisine: ["Fast food", ...brand.cuisine.fr],
+      servesCuisine:
+        brand.id === "viennoise" ? brand.cuisine.fr : ["Fast food", ...brand.cuisine.fr],
       areaServed: AREA_SERVED[id].map((name) => ({ "@type": "Place", name })),
       priceRange: "$",
       address: {
@@ -125,7 +137,7 @@ export function brandJsonLd(brand: Brand) {
       "@type": "MenuSection",
       name: rail.title.fr,
       hasMenuItem: [
-        ...brandItems(brand, rail.items).map((i) => menuItemLd(origin, i)),
+        ...brandItems(brand, rail.items).map((i) => menuItemLd(origin, i, brand)),
         ...(rail.extras ?? []).map(extraItemLd),
       ],
     })),

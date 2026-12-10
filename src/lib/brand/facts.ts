@@ -22,6 +22,7 @@ import {
 } from "@/config/brands";
 import { cloverItemMap } from "@/config/clover-item-map";
 import { menuRepository } from "@/lib/menu-repository";
+import { pastryPrices } from "@/lib/brand/pastry-formats";
 import type { MenuItem } from "@/data/menu";
 
 const siteIdByClover = new Map(cloverItemMap.map((s) => [s.clover, s.site]));
@@ -44,7 +45,13 @@ export function brandItems(brand: Brand, ids = brandDishIds(brand)): MenuItem[] 
     const image = brand.id === "viennoise" && viennoisePhotos[`/src/assets/viennoise/${id}.webp`];
     if (!image) return [item];
     const thumbnail = viennoisePhotos[`/src/assets/viennoise/${id}-card.webp`] ?? image;
-    return [{ ...item, image, thumbnail, imageFit: "contain" as const }];
+    const descriptionEn =
+      id === "CN917JJCM514Y"
+        ? "Amaretto cheesecake with almond and amaretto flavours."
+        : id === "6JV0JDXBMS79A"
+          ? "Pistachio cheesecake."
+          : item.descriptionEn;
+    return [{ ...item, descriptionEn, image, thumbnail, imageFit: "contain" as const }];
   });
 }
 
@@ -312,10 +319,13 @@ export function llmsTxt(brand: Brand): string {
   const items = brandItems(brand);
   if (items.length) {
     lines.push("", "## Menu (prix en dollars canadiens, avant taxes)");
-    for (const i of items)
-      lines.push(
-        `- ${i.nameFr} : ${price(i.price, "fr")}${i.descriptionFr ? ` — ${i.descriptionFr}` : ""}`,
-      );
+    for (const i of items) {
+      const formats = brand.id === "viennoise" ? pastryPrices(i) : [];
+      const prices = formats.length
+        ? formats.map((size) => size.fr + " " + price(size.price, "fr")).join(" · ")
+        : price(i.price, "fr");
+      lines.push(`- ${i.nameFr} : ${prices}${i.descriptionFr ? ` — ${i.descriptionFr}` : ""}`);
+    }
   }
   const extras = brandExtras(brand);
   if (extras.length) {
@@ -390,6 +400,27 @@ export function brandFaq(brand: Brand, lang: "fr" | "en"): FaqEntry[] {
       ? `En ligne (cueillette à NDG)${apps.length ? `, sur ${apps.join(" ou ")}` : ""}, ou par téléphone au ${phone}.`
       : `Online (pickup at NDG)${apps.length ? `, on ${apps.join(" or ")}` : ""}, or by phone at ${phone}.`,
   });
+  if (brand.id === "viennoise") {
+    out.push(
+      {
+        q: fr
+          ? "Comment choisir entre une pointe et un gâteau entier ?"
+          : "How do I choose a slice or a whole cake?",
+        a: fr
+          ? `Sélectionnez le format sur la fiche du gâteau. Pour un cheesecake entier, appelez le ${phone} afin de confirmer le prix et la disponibilité avant de vous déplacer.`
+          : `Select a size on the cake’s page. For a whole cheesecake, call ${phone} to confirm the price and availability before visiting.`,
+      },
+      {
+        q: fr
+          ? "Quel format choisir pour une fête ?"
+          : "What size should I choose for a celebration?",
+        a: fr
+          ? `Appelez le ${phone} avec le nombre de personnes, la saveur souhaitée et la date de ramassage. Vous pourrez vérifier les portions, le délai et les options d’inscription sur le gâteau.`
+          : `Call ${phone} with your guest count, preferred flavour and pickup date to check serving sizes, lead time and cake lettering options.`,
+      },
+    );
+    return out;
+  }
   out.push({
     q: fr
       ? "Peut-on commander un gâteau entier ou à la pointe ?"

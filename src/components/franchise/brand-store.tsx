@@ -40,6 +40,7 @@ import {
 import { brandMarkSvg } from "@/components/brand/brand-mark";
 import { MenuItemImage } from "@/components/menu/menu-item-image";
 import { ItemSheet } from "@/components/order/item-sheet";
+import { pastryPrices } from "@/lib/brand/pastry-formats";
 import { cartTotals } from "@/lib/cart";
 import { menuRepository } from "@/lib/menu-repository";
 import { trackExternalOrder } from "@/lib/analytics";
@@ -86,6 +87,8 @@ function money(n: number | null, lang: string) {
 /** One menu row, DoorDash style: words left, photo right, a round "+" on the photo. */
 function DishRow({ item, onOpen }: { item: MenuItem; onOpen: (i: MenuItem) => void }) {
   const { lang } = usePPP();
+  const brand = useBrand();
+  const formats = brand.id === "viennoise" ? pastryPrices(item) : [];
   const name = lang === "fr" ? item.nameFr : item.nameEn;
   const description = lang === "fr" ? item.descriptionFr : item.descriptionEn;
   return (
@@ -100,7 +103,22 @@ function DishRow({ item, onOpen }: { item: MenuItem; onOpen: (i: MenuItem) => vo
           {description && (
             <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{description}</span>
           )}
-          <span className="mt-auto pt-2 font-semibold text-accent">{money(item.price, lang)}</span>
+          {brand.id === "viennoise" && formats.length > 0 ? (
+            <span className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2 text-sm">
+              {formats.map((size) => (
+                <span key={size.id} className="text-muted-foreground">
+                  {lang === "fr" ? size.fr : size.en}{" "}
+                  <strong className="whitespace-nowrap text-accent">
+                    {money(size.price, lang)}
+                  </strong>
+                </span>
+              ))}
+            </span>
+          ) : (
+            <span className="mt-auto pt-2 font-semibold text-accent">
+              {money(item.price, lang)}
+            </span>
+          )}
         </span>
         <span className="relative shrink-0">
           <MenuItemImage

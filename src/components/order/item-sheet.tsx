@@ -3,6 +3,8 @@ import { Heart, Minus, Plus, X } from "lucide-react";
 import type { MenuItem } from "@/data/menu";
 import { usePPP } from "@/context/ppp-store";
 import { useBrand } from "@/context/brand";
+import { brandPhone } from "@/config/brands";
+import { pastryPrices, pastrySize, pastryMoney } from "@/lib/brand/pastry-formats";
 import { brandItems } from "@/lib/brand/facts";
 import { MenuImage } from "@/components/menu/menu-item-image";
 import type { LineSelections } from "@/lib/cart";
@@ -52,11 +54,15 @@ export function ItemSheet({
     setQty(1);
     setNotes("");
     setAttempted(false);
-    setSelections(defaultSelections(item?.modifierGroups ?? []));
+    // A whole cheesecake is pictured. A slice must be explicitly selected even when it is the only online size.
+    const defaults = defaultSelections(item?.modifierGroups ?? []);
+    const sizeGroup = brand.id === "viennoise" && item ? pastrySize(item) : undefined;
+    if (sizeGroup) delete defaults[sizeGroup.id];
+    setSelections(defaults);
     // Switching from a suggested dish to another must start at the main
     // product choice, not retain the previous sheet's extras scroll position.
     optionScroller.current?.scrollTo({ top: 0, behavior: "auto" });
-  }, [item?.id, item?.modifierGroups]);
+  }, [brand.id, item]);
 
   const groups = useMemo(() => item?.modifierGroups ?? [], [item]);
   const missing = checkSelections(groups, selections).missing;
@@ -73,6 +79,10 @@ export function ItemSheet({
   }, [item, locationId, brand]);
 
   if (!item) return null;
+  const size = brand.id === "viennoise" ? pastrySize(item) : undefined;
+  const formats = size ? pastryPrices(item) : [];
+  const phone = brandPhone(brand);
+  const cheesecake = item.id === "cheesecake-amaretto" || item.id === "cheesecake-pistache";
   const name = lang === "fr" ? item.nameFr : item.nameEn;
   const description = lang === "fr" ? item.descriptionFr : item.descriptionEn;
 
@@ -132,16 +142,52 @@ export function ItemSheet({
           <h2 className="font-display text-3xl uppercase leading-none">{name}</h2>
           <p className="mt-3 text-sm text-muted-foreground">{description}</p>
 
-          <p className="mt-4 flex items-baseline gap-2">
-            <span className="font-display text-3xl leading-none text-accent">
-              {item.price !== null ? `$${item.price.toFixed(2)}` : t("See price", "Voir le prix")}
-            </span>
-            {item.compareAtPrice != null && item.price !== null && (
-              <span className="text-sm text-muted-foreground line-through">
-                ${item.compareAtPrice.toFixed(2)}
+          {size ? (
+            <div className="mt-3 space-y-2 text-sm">
+              <p className="text-muted-foreground">
+                {!cheesecake
+                  ? t(
+                      "The photo shows a slice. Choose your size below.",
+                      "La photo montre une pointe. Choisissez votre format ci-dessous.",
+                    )
+                  : formats.some((f) => f.id === "gateau-complet")
+                    ? t(
+                        "The photo shows a whole cheesecake. Choose your size below.",
+                        "La photo montre un cheesecake entier. Choisissez votre format ci-dessous.",
+                      )
+                    : t(
+                        "The photo shows the whole cheesecake. The online price is for one slice.",
+                        "La photo montre le cheesecake entier. Le prix en ligne est celui d’une pointe.",
+                      )}
+              </p>
+              {cheesecake && !formats.some((f) => f.id === "gateau-complet") && (
+                <p>
+                  {t(
+                    "For a whole cheesecake, confirm the price and availability by phone at ",
+                    "Pour un cheesecake entier, confirmez le prix et la disponibilité au ",
+                  )}
+                  <a
+                    className="inline-block font-semibold text-accent underline underline-offset-4 focus-ppp"
+                    href={`tel:${phone.e164}`}
+                  >
+                    {phone.display}
+                  </a>
+                  .
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="mt-4 flex items-baseline gap-2">
+              <span className="font-display text-3xl leading-none text-accent">
+                {item.price !== null ? `$${item.price.toFixed(2)}` : t("See price", "Voir le prix")}
               </span>
-            )}
-          </p>
+              {item.compareAtPrice != null && item.price !== null && (
+                <span className="text-sm text-muted-foreground line-through">
+                  ${item.compareAtPrice.toFixed(2)}
+                </span>
+              )}
+            </p>
+          )}
           {item.price === null && (
             <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
               {t("Price not published for this item.", "Prix non publié pour cet item.")}
@@ -167,6 +213,10 @@ export function ItemSheet({
                     </legend>
                     <div className="mt-2 divide-y divide-border border border-border">
                       {group.choices.map((choice) => {
+                        const format =
+                          group.id === size?.id
+                            ? formats.find((f) => f.id === choice.id)
+                            : undefined;
                         const active = chosenIds(selections, group.id).includes(choice.id);
                         return (
                           <button
@@ -194,10 +244,12 @@ export function ItemSheet({
                               {lang === "fr" ? choice.labelFr : choice.labelEn}
                             </span>
                             <span className="shrink-0 text-sm text-muted-foreground">
-                              {choice.priceDelta !== null &&
-                                (choice.priceDelta > 0
-                                  ? `+$${choice.priceDelta.toFixed(2)}`
-                                  : t("Included", "Inclus"))}
+                              {format
+                                ? pastryMoney(format.price, lang)
+                                : choice.priceDelta !== null &&
+                                  (choice.priceDelta > 0
+                                    ? `+$${choice.priceDelta.toFixed(2)}`
+                                    : t("Included", "Inclus"))}
                             </span>
                           </button>
                         );
@@ -362,10 +414,17 @@ export function ItemSheet({
               {missing.length > 0
                 ? t(
                     `Choose ${lang === "fr" ? missing[0]!.labelFr : missing[0]!.labelEn}`,
-                    `Choisissez ${missing[0]!.labelFr.toLowerCase()}`,
+                    missing[0]!.id === size?.id
+                      ? "Choisissez un format"
+                      : `Choisissez ${missing[0]!.labelFr.toLowerCase()}`,
                   )
                 : t("Add to order", "Ajouter à la commande")}
-              {missing.length === 0 && unitPrice !== null && ` · $${(unitPrice * qty).toFixed(2)}`}
+              {missing.length === 0 && unitPrice !== null && (
+                <span aria-live="polite" className="whitespace-nowrap">
+                  {" "}
+                  · {size ? pastryMoney(unitPrice * qty, lang) : `$${(unitPrice * qty).toFixed(2)}`}
+                </span>
+              )}
             </button>
           </div>
         )}
