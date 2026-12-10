@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Clock, Crosshair, Loader2, Navigation } from "lucide-react";
 import { RESTAURANT_COORDS, distanceKm } from "@/config/delivery";
 import { usePPP } from "@/context/ppp-store";
+import { useBrand } from "@/context/brand";
 import type { Location } from "@/data/menu";
 import { currentPosition } from "./address-search";
 import { CheckoutMap } from "./checkout-map";
@@ -17,6 +18,7 @@ export function PickupDetails({
   onChangeLocation: () => void;
 }) {
   const { t } = usePPP();
+  const brand = useBrand();
   const [away, setAway] = useState<{ km: number } | "unavailable" | null>(null);
   const [locating, setLocating] = useState(false);
 
@@ -54,11 +56,13 @@ export function PickupDetails({
           <p className="mt-1.5 text-sm text-muted-foreground">{fullAddress}</p>
           <p className="mt-2 flex items-center gap-1.5 text-sm">
             <Clock className="h-4 w-4 text-primary" />
-            {t(
-              "Ready in about 20–30 min",
-              "Prête dans environ 20 à 30 min",
-              "Listo en unos 20–30 min",
-            )}
+            {brand.id === "viennoise"
+              ? location.hours
+              : t(
+                  "Ready in about 20–30 min",
+                  "Prête dans environ 20 à 30 min",
+                  "Listo en unos 20–30 min",
+                )}
           </p>
           {away && (
             <p className="mt-1 text-sm text-muted-foreground">
@@ -106,7 +110,13 @@ export function PickupDetails({
         onClick={onChangeLocation}
         className="justify-self-start text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-ppp"
       >
-        {t("Change restaurant", "Changer de restaurant", "Cambiar de restaurante")}
+        {brand.id === "viennoise"
+          ? t(
+              "Pickup location details",
+              "Détails du comptoir de ramassage",
+              "Detalles del punto de recogida",
+            )
+          : t("Change restaurant", "Changer de restaurant", "Cambiar de restaurante")}
       </button>
     </div>
   );

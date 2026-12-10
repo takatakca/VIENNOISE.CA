@@ -47,7 +47,7 @@ export function OrderSheet() {
       <div
         role="dialog"
         aria-label={t("Order your way", "Commandez à votre façon")}
-        className="w-full max-w-xl border border-border bg-card promo-in"
+        className="max-h-dvh w-full max-w-xl overflow-y-auto border border-border bg-card promo-in"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="font-display text-2xl uppercase leading-none">
@@ -111,7 +111,13 @@ export function OrderSheet() {
           </div>
 
           <button
-            onClick={() => (mode === "delivery" ? setAddressOpen(true) : openLocationSheet())}
+            onClick={() => {
+              if (mode === "delivery") setAddressOpen(true);
+              else {
+                closeOrderSheet();
+                openLocationSheet();
+              }
+            }}
             className="mt-2 flex w-full items-center gap-2 border border-dashed border-border px-4 py-2.5 text-left text-[0.62rem] font-bold uppercase tracking-widest text-muted-foreground focus-ppp"
           >
             <MapPin className="h-3.5 w-3.5 text-primary" />
@@ -136,9 +142,11 @@ export function OrderSheet() {
                   ? t("Order direct with PPP", "Commander direct avec PPP")
                   : t("Order direct", "Commander en direct")}
               </span>
-              <span className="mt-1 block text-xs uppercase tracking-widest text-primary-foreground/80">
-                {t("Best price · earn points", "Meilleur prix · gagnez des points")}
-              </span>
+              {brand.id === "ppp" && (
+                <span className="mt-1 block text-xs uppercase tracking-widest text-primary-foreground/80">
+                  {t("Best price · earn points", "Meilleur prix · gagnez des points")}
+                </span>
+              )}
             </span>
             <Sparkles className="h-5 w-5 shrink-0 text-primary-foreground" />
           </button>
@@ -178,7 +186,7 @@ export function OrderSheet() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackExternalOrder(c.id)}
-                  aria-label={`${c.labelEn} — ${c.name}`}
+                  aria-label={lang === "fr" ? c.labelFr : c.labelEn}
                   className="press-tap group flex h-full flex-col gap-3 border border-border p-3 transition-all hover:-translate-y-0.5 hover:border-primary focus-ppp"
                 >
                   <img

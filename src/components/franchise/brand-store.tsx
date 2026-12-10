@@ -156,7 +156,7 @@ function OrderButtons({
 }) {
   const { t, lang } = usePPP();
   const phone = brandPhone(brand);
-  const primary = primaryOrderUrl(origin);
+  const primary = primaryOrderUrl(brand, origin);
   const hasNdg = brand.kitchens.some((k) => k.kitchen === "ndg");
   const apps = useMemo(() => {
     const seen = new Set<string>();
@@ -171,13 +171,15 @@ function OrderButtons({
       {/* Clover online ordering first: pickup at the NDG kitchen only. */}
       {hasNdg && (
         <a
-          href={primary.external ? primary.url : "/order"}
+          href={primary.external ? primary.url : "#menu"}
           {...(primary.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           className={`inline-flex items-center gap-2 rounded-full bg-primary font-display uppercase leading-none text-primary-foreground focus-ppp ${btn}`}
           style={{ boxShadow: "var(--shadow-glow)" }}
         >
           <ShoppingBag className="h-4 w-4" />
-          {t("Order online", "Commander en ligne")}
+          {primary.external
+            ? t("Order online", "Commander en ligne")
+            : t("Choose from the menu", "Choisir au menu", "Ver el menú")}
         </a>
       )}
       {apps.map(({ link, name, url }) => (
@@ -299,7 +301,7 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
         </nav>
       )}
 
-      <div id="menu" className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+      <div id="menu" className="mx-auto max-w-6xl scroll-mt-28 px-4 pb-8 sm:px-6 lg:scroll-mt-40">
         {rails.map(({ rail, id, items }) => (
           <section
             key={id}

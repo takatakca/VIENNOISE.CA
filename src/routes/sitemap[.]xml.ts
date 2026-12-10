@@ -20,7 +20,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/marques", changefreq: "weekly", priority: "0.7" },
           { path: "/menu", changefreq: "daily", priority: "0.6" },
           { path: "/order", changefreq: "daily", priority: "0.6" },
-          { path: "/gift-cards", changefreq: "monthly", priority: "0.4" },
+          { path: "/contact", changefreq: "monthly", priority: "0.6" },
         ];
         const entries: SitemapEntry[] =
           currentBrand().id !== "ppp"

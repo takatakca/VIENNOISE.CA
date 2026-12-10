@@ -204,17 +204,25 @@ function scoreItem(item: MenuItem, terms: string[]) {
  * Single search pipeline shared by typed input, voice input and craving chips.
  * Later this signature can be backed by an HTTP/semantic service without UI changes.
  */
-export function searchMenu(query: string, context: SearchContext): SearchResults {
+export function searchMenu(
+  query: string,
+  context: SearchContext,
+  catalog = menuItems,
+): SearchResults {
   const terms = tokenize(query);
   if (terms.length === 0) {
     return { query, terms, categories: [], items: [], related: [], isEmpty: true };
   }
 
-  const available = menuItems.filter(
+  const available = catalog.filter(
     (i) => i.isAvailable && (!context.locationId || i.locationIds.includes(context.locationId)),
   );
 
-  const scoredCats = categories
+  const catalogCategories =
+    catalog === menuItems
+      ? categories
+      : categories.filter((c) => available.some((i) => i.categoryId === c.id));
+  const scoredCats = catalogCategories
     .map((c) => ({ c, s: scoreCategory(c, terms) }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s);
@@ -242,7 +250,7 @@ export function searchMenu(query: string, context: SearchContext): SearchResults
     terms,
     categories: resultCats,
     items: scoredItems.map((x) => x.i),
-    related: categories.filter((c) => relatedIds.has(c.id)),
+    related: catalogCategories.filter((c) => relatedIds.has(c.id)),
     isEmpty: resultCats.length === 0 && scoredItems.length === 0,
   };
 }

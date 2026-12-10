@@ -1,6 +1,8 @@
 import { ArrowUpRight, Bell, MapPin, Phone, X } from "lucide-react";
+import { useRef } from "react";
+import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
 import { Link } from "@tanstack/react-router";
-import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { useBrand } from "@/context/brand";
 import {
   canOrder,
@@ -18,12 +20,19 @@ export function LocationSheet() {
   const { locationSheetOpen, closeLocationSheet, mode, setMode, t } = usePPP();
   const brand = useBrand();
   const selected = useSelectedRestaurantLocation();
+  const pickup = useSelectedLocation();
+  const dialog = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useDialogKeyboard(locationSheetOpen, closeLocationSheet, dialog, closeButton);
   if (!locationSheetOpen) return null;
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-background/80 backdrop-blur-sm sm:items-center">
       <div
         role="dialog"
+        aria-modal="true"
+        ref={dialog}
+        tabIndex={-1}
         aria-label={t("Choose a location", "Choisir un emplacement")}
         className="max-h-[90dvh] w-full max-w-lg overflow-y-auto surface-panel p-6 rise-in"
       >
@@ -40,6 +49,7 @@ export function LocationSheet() {
             </p>
           </div>
           <button
+            ref={closeButton}
             onClick={closeLocationSheet}
             aria-label={t("Close", "Fermer")}
             className="rounded-lg border border-border p-2 focus-ppp"
@@ -52,6 +62,7 @@ export function LocationSheet() {
           {(["pickup", "delivery"] as const).map((m) => (
             <button
               key={m}
+              aria-pressed={mode === m}
               onClick={() => setMode(m)}
               className={`rounded-lg px-5 py-2 text-xs font-bold uppercase tracking-widest transition-colors focus-ppp ${
                 mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"
@@ -62,24 +73,55 @@ export function LocationSheet() {
           ))}
         </div>
 
-        <LocationGroup
-          label={t("Open locations", "Emplacements ouverts")}
-          badgeClass="border-primary text-primary"
-          locations={openLocations}
-          selectedId={selected.id}
-        />
-        <LocationGroup
-          label={t("Coming soon", "Bientôt ouvert")}
-          badgeClass="border-accent text-accent"
-          locations={comingSoonLocations}
-          selectedId={selected.id}
-        />
-        <LocationGroup
-          label={t("Past locations", "Anciens emplacements")}
-          badgeClass="border-border text-muted-foreground"
-          locations={pastLocations}
-          selectedId={selected.id}
-        />
+        {brand.id === "viennoise" ? (
+          <div className="mt-6 space-y-3">
+            {pickup && (
+              <div className="rounded-xl border border-border p-4">
+                <p className="font-semibold">
+                  {t("Pickup counter", "Comptoir de ramassage", "Punto de recogida")}
+                </p>
+                <p>{pickup.name}</p>
+                <p>
+                  {pickup.address}, {pickup.city} ({pickup.province}) {pickup.postalCode}
+                </p>
+                <p>{pickup.hours}</p>
+              </div>
+            )}
+            <Link
+              to="/contact"
+              hash="kitchens"
+              onClick={closeLocationSheet}
+              className="inline-flex min-h-11 items-center font-semibold text-accent underline focus-ppp"
+            >
+              {t(
+                "Addresses and directions",
+                "Adresses et itinéraires",
+                "Direcciones e indicaciones",
+              )}
+            </Link>
+          </div>
+        ) : (
+          <>
+            <LocationGroup
+              label={t("Open locations", "Emplacements ouverts")}
+              badgeClass="border-primary text-primary"
+              locations={openLocations}
+              selectedId={selected.id}
+            />
+            <LocationGroup
+              label={t("Coming soon", "Bientôt ouvert")}
+              badgeClass="border-accent text-accent"
+              locations={comingSoonLocations}
+              selectedId={selected.id}
+            />
+            <LocationGroup
+              label={t("Past locations", "Anciens emplacements")}
+              badgeClass="border-border text-muted-foreground"
+              locations={pastLocations}
+              selectedId={selected.id}
+            />
+          </>
+        )}
       </div>
     </div>
   );

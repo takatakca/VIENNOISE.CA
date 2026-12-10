@@ -4,6 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Bike, CreditCard, Landmark, Lock, Phone, ShoppingBag } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
+import { SearchOverlay } from "@/components/search/search-overlay";
+import { OrderSheet } from "@/components/layout/order-sheet";
+import { CartPanel } from "@/components/order/cart-panel";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { GoogleButton } from "@/components/auth/google-button";
 import { DeliveryDetails } from "@/components/checkout/delivery-details";
@@ -776,6 +779,9 @@ function CheckoutPage() {
       )}
       <PPPFooter />
       <LocationSheet />
+      <OrderSheet />
+      <SearchOverlay />
+      <CartPanel />
     </div>
   );
 }

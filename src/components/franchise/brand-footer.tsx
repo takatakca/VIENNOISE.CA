@@ -48,7 +48,7 @@ export function BrandFooter() {
             className="flex flex-wrap gap-x-5 gap-y-2 sm:col-span-2"
           >
             <a
-              href="/#nos-plats"
+              href="/#menu"
               className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
             >
               {t("Our dishes", "Nos plats")}
@@ -72,7 +72,7 @@ export function BrandFooter() {
               {t("Contact", "Contact")}
             </Link>
             <a
-              href="/#commander"
+              href="/contact#kitchens"
               className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
             >
               {t("Addresses", "Adresses")}

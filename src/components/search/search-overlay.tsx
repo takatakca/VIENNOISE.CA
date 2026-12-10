@@ -3,7 +3,11 @@ import { Mic, MicOff, Search, X, Loader2, ArrowRight } from "lucide-react";
 import { MenuImage } from "@/components/menu/menu-item-image";
 import { usePPP } from "@/context/ppp-store";
 import { useVoiceSearch } from "@/hooks/use-voice-search";
-import { categories } from "@/data/menu";
+import { categories, type MenuItem } from "@/data/menu";
+import { useBrand } from "@/context/brand";
+import { brandItems } from "@/lib/brand/facts";
+import { ItemSheet } from "@/components/order/item-sheet";
+import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
 import { highlightParts, localizedDescription, localizedName, searchMenu } from "@/lib/search";
 import { track } from "@/lib/analytics";
 
@@ -44,9 +48,20 @@ export function SearchOverlay() {
     clearRecentSearches,
     t,
   } = usePPP();
+  const brand = useBrand();
+  const catalog = useMemo(
+    () => (brand.id === "viennoise" ? brandItems(brand) : undefined),
+    [brand],
+  );
+  const suggestions = catalog
+    ? catalog.slice(0, 3).map((item) => ({ en: item.nameEn, fr: item.nameFr }))
+    : CRAVINGS;
+  const [selected, setSelected] = useState<MenuItem | null>(null);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogKeyboard(searchOpen, closeSearch, dialogRef, inputRef);
   const voice = useVoiceSearch(lang, (text) => {
     setQuery(text);
     addRecentSearch(text);
@@ -56,8 +71,7 @@ export function SearchOverlay() {
   useEffect(() => {
     if (searchOpen) {
       setQuery(searchSeed);
-      const id = window.setTimeout(() => inputRef.current?.focus(), 40);
-      return () => window.clearTimeout(id);
+      return;
     }
     voice.stop();
     voice.reset();
@@ -65,23 +79,16 @@ export function SearchOverlay() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchOpen, searchSeed]);
 
-  useEffect(() => {
-    if (!searchOpen) return undefined;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeSearch();
-    };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [searchOpen, closeSearch]);
-
-  const results = useMemo(() => searchMenu(query, { lang, locationId }), [query, lang, locationId]);
+  const results = useMemo(
+    () => searchMenu(query, { lang, locationId }, catalog),
+    [query, lang, locationId, catalog],
+  );
   const hasQuery = query.trim().length > 0;
 
-  if (!searchOpen) return null;
+  if (!searchOpen)
+    return selected ? (
+      <ItemSheet item={selected} onClose={() => setSelected(null)} onSelectItem={setSelected} />
+    ) : null;
 
   const voiceLabel =
     voice.status === "listening"
@@ -95,7 +102,14 @@ export function SearchOverlay() {
             : t("Tap the mic and say what you're craving", "Touchez le micro et dites votre envie");
 
   return (
-    <div className="dim-in fixed inset-0 z-[70] flex flex-col bg-background/95 backdrop-blur-xl">
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("Search the menu", "Rechercher au menu")}
+      tabIndex={-1}
+      className="dim-in fixed inset-0 z-[70] flex flex-col overflow-hidden bg-background/95 backdrop-blur-xl"
+    >
       <span aria-hidden className="night-grain pointer-events-none absolute inset-0 opacity-60" />
       <span
         aria-hidden
@@ -182,7 +196,7 @@ export function SearchOverlay() {
         </div>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          {CRAVINGS.map((c) => {
+          {suggestions.map((c) => {
             const label = lang === "fr" ? c.fr : c.en;
             return (
               <button
@@ -228,7 +242,7 @@ export function SearchOverlay() {
             </section>
           )}
 
-          {!hasQuery && (
+          {!hasQuery && !catalog && (
             <section className="mt-8">
               <h2 className="font-display text-sm uppercase tracking-widest text-accent">
                 {t("Browse the menu", "Parcourir le menu")}
@@ -261,10 +275,16 @@ export function SearchOverlay() {
                 {t("Nothing matched that", "Aucun résultat")}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
-                {t(
-                  "Try a food word like poutine, taouk or pizza.",
-                  "Essayez un mot comme poutine, taouk ou pizza.",
-                )}
+                {catalog
+                  ? t(
+                      "Try a flavour or a dessert name.",
+                      "Essayez une saveur ou un nom de dessert.",
+                      "Pruebe un sabor o el nombre de un postre.",
+                    )
+                  : t(
+                      "Try a food word like poutine, taouk or pizza.",
+                      "Essayez un mot comme poutine, taouk ou pizza.",
+                    )}
               </p>
             </div>
           )}
@@ -280,9 +300,10 @@ export function SearchOverlay() {
                     {results.categories.map((c) => (
                       <button
                         key={c.id}
-                        onClick={() =>
-                          track("search_category_selected", { categoryId: c.id, query })
-                        }
+                        onClick={() => {
+                          setQuery(localizedName(c, lang));
+                          track("search_category_selected", { categoryId: c.id, query });
+                        }}
                         className="border border border-primary/60 bg-card px-4 py-2 text-sm font-semibold focus-ppp"
                       >
                         <Highlighted label={localizedName(c, lang)} terms={results.terms} />
@@ -307,6 +328,8 @@ export function SearchOverlay() {
                         <button
                           onClick={() => {
                             addRecentSearch(query);
+                            setSelected(item);
+                            closeSearch();
                             track("search_product_selected", { itemId: item.id, query });
                           }}
                           className="press-tap card-lift group flex w-full items-center gap-3 border border-border bg-card p-2 text-left transition-colors hover:border-primary focus-ppp"

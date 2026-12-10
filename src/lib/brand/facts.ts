@@ -67,7 +67,9 @@ export function brandsInKitchen(kitchen: KitchenId): Brand[] {
  * Where "Commander" goes first: Clover Online Ordering (pickup at the NDG kitchen) when its page is known, else the
  * site's own order page (also paid on Clover). Only for brands that cook at NDG.
  */
-export function primaryOrderUrl(origin: string): { url: string; external: boolean } {
+export function primaryOrderUrl(brand: Brand, origin: string): { url: string; external: boolean } {
+  // The shared Clover storefront advertises 6284 Somerled. Viennoise lists 6280.
+  if (brand.id === "viennoise") return { url: `${origin}/order#menu`, external: false };
   return CLOVER_ONLINE_ORDERING_URL
     ? { url: CLOVER_ONLINE_ORDERING_URL, external: true }
     : { url: `${origin}/order`, external: false };
@@ -282,8 +284,12 @@ export function llmsTxt(brand: Brand): string {
   }
   lines.push("", "## Commander");
   if (brand.kitchens.some((k) => k.kitchen === "ndg")) {
-    const primary = primaryOrderUrl(origin);
-    lines.push(`- Commande en ligne directe (Clover, cueillette à NDG) : ${primary.url}`);
+    const primary = primaryOrderUrl(brand, origin);
+    lines.push(
+      primary.external
+        ? `- Commande en ligne directe (Clover, cueillette à NDG) : ${primary.url}`
+        : `- Menu et commande : ${primary.url}`,
+    );
   }
   for (const { kitchen: id } of brand.kitchens) {
     for (const link of liveLinks(brand, id)) {
@@ -310,7 +316,7 @@ export function llmsTxt(brand: Brand): string {
   lines.push(`- Accueil et menu : ${origin}/`);
   lines.push(`- Tous les restaurants de la même cuisine : ${origin}/marques`);
   lines.push(`- Menu complet et commande : ${origin}/order`);
-  lines.push(`- Cartes-cadeaux : ${origin}/gift-cards`);
+  lines.push(`- Adresses et coordonnées : ${origin}/contact`);
   return `${lines.join("\n")}\n`;
 }
 

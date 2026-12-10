@@ -63,7 +63,7 @@ export function brandJsonLd(brand: Brand) {
     .map(itemForClover)
     .filter((i): i is MenuItem => i !== null && Boolean(i.image))
     .map((i) => abs(origin, i.image));
-  const order = primaryOrderUrl(origin);
+  const order = primaryOrderUrl(brand, origin);
 
   const restaurants = brand.kitchens.map(({ kitchen: id, googleCid }) => {
     const k = kitchenFor(brand, id);

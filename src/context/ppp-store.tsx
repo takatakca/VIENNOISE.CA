@@ -7,7 +7,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { locations, type Lang, type OrderMode } from "@/data/menu";
+import { locations, type Lang, type Location, type OrderMode } from "@/data/menu";
+import { brandKitchens, useBrand } from "@/context/brand";
+import { brandPhone, hoursText, type Brand } from "@/config/brands";
 import { NDG_LOCATION_ID, locationById, restaurantLocations } from "@/config/locations";
 import { track } from "@/lib/analytics";
 import {
@@ -18,7 +20,7 @@ import {
   type CartLine,
   type LineSelections,
 } from "@/lib/cart";
-import { useBrand } from "@/context/brand";
+
 import { keepKnownSelections } from "@/lib/modifiers";
 import { menuRepository } from "@/lib/menu-repository";
 import { isLang } from "@/i18n/types";
@@ -378,9 +380,47 @@ export function usePPP() {
   return ctx;
 }
 
+function orderingLocation(brand: Brand, locationId: string | null, lang: Lang): Location | null {
+  const location = locations.find((l) => l.id === locationId);
+  if (brand.id !== "viennoise" || !location) return location ?? null;
+  if (location.id !== NDG_LOCATION_ID) return null;
+  const pickup = brandKitchens(brand, lang).find(({ kitchen }) => kitchen.id === "ndg");
+  if (!pickup) return null;
+  const { kitchen, links } = pickup;
+  const phone = brandPhone(brand);
+  const urlFor = (platform: "ubereats" | "doordash" | "skip") =>
+    links.find(({ link }) => link.platform === platform)?.url ?? null;
+  return {
+    ...location,
+    name: `${brand.name} · ${lang === "fr" ? kitchen.labelFr : kitchen.labelEn}`,
+    address: kitchen.street,
+    city: kitchen.city,
+    province: kitchen.region,
+    postalCode: kitchen.postalCode,
+    phone: phone.display,
+    hours: hoursText(kitchen, lang),
+    services: [],
+    channels: links.map(({ link, name }) => ({
+      id: link.platform,
+      label: name,
+      kind: "marketplace",
+    })),
+    links: {
+      directPickupUrl: null,
+      directDeliveryUrl: null,
+      uberEatsUrl: urlFor("ubereats"),
+      doorDashUrl: urlFor("doordash"),
+      skipUrl: urlFor("skip"),
+      tooGoodToGoUrl: null,
+      phoneOrderNumber: phone.e164,
+    },
+  };
+}
+
 export function useSelectedLocation() {
-  const { locationId } = usePPP();
-  return locations.find((l) => l.id === locationId) ?? null;
+  const { locationId, lang } = usePPP();
+  const brand = useBrand();
+  return useMemo(() => orderingLocation(brand, locationId, lang), [brand, locationId, lang]);
 }
 
 /** The selected storefront from the multi-location registry (config/locations). */

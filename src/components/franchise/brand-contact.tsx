@@ -28,7 +28,7 @@ export function BrandContactPage({ brand }: { brand: Brand }) {
         {phone.display}
       </a>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+      <div id="kitchens" className="mt-10 grid scroll-mt-24 gap-4 sm:grid-cols-2">
         {brand.kitchens.map(({ kitchen: id }) => {
           const k = kitchenFor(brand, id);
           const address = `${k.street}, ${k.city} (${k.region}) ${k.postalCode}`;

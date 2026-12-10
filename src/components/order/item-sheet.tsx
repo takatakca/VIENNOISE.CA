@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Heart, Minus, Plus, X } from "lucide-react";
 import type { MenuItem } from "@/data/menu";
 import { usePPP } from "@/context/ppp-store";
+import { useBrand } from "@/context/brand";
+import { brandItems } from "@/lib/brand/facts";
 import { MenuImage } from "@/components/menu/menu-item-image";
 import type { LineSelections } from "@/lib/cart";
 import { menuRepository } from "@/lib/menu-repository";
@@ -34,6 +36,7 @@ export function ItemSheet({
   orderAlternative?: { note: string; href: string; label: string };
 }) {
   const { lang, t, addToCart, locationId, isFavourite, addFavourite, removeFavourite } = usePPP();
+  const brand = useBrand();
   const [qty, setQty] = useState(1);
   const [notes, setNotes] = useState("");
   const [selections, setSelections] = useState<LineSelections>({});
@@ -59,10 +62,15 @@ export function ItemSheet({
   const missing = checkSelections(groups, selections).missing;
   const unitPrice = item?.price != null ? item.price + optionsTotal(groups, selections) : null;
   const unpricedOptions = groups.some((g) => g.choices.some((c) => c.priceDelta === null));
-  const pairings = useMemo(
-    () => (item ? menuRepository.getRelatedItems(item.id, locationId, 6) : []),
-    [item, locationId],
-  );
+  const pairings = useMemo(() => {
+    if (!item) return [];
+    const related = menuRepository.getRelatedItems(item.id, locationId, 6);
+    if (brand.id !== "viennoise") return related;
+    const menu = brandItems(brand);
+    return menu.some((dish) => dish.id === item.id)
+      ? related.filter((candidate) => menu.some((dish) => dish.id === candidate.id))
+      : related;
+  }, [item, locationId, brand]);
 
   if (!item) return null;
   const name = lang === "fr" ? item.nameFr : item.nameEn;
@@ -153,7 +161,7 @@ export function ItemSheet({
                   >
                     <legend className="font-display text-lg uppercase leading-none">
                       {lang === "fr" ? group.labelFr : group.labelEn}
-                      <span className="ml-2 align-middle font-sans text-[0.65rem] font-bold uppercase tracking-[0.2em] text-primary">
+                      <span className="ml-2 align-middle font-sans text-[0.65rem] font-bold uppercase tracking-[0.2em] text-accent">
                         {groupRule(group, lang === "fr")}
                       </span>
                     </legend>
