@@ -1,11 +1,12 @@
+import { brandOrigin, DEFAULT_BRAND_ID, getBrand } from "@/config/brands";
 import { currentOrigin } from "@/lib/brand/current";
 
-/** PPP's own address (the default brand). Other brands: `src/config/brands.ts`. */
-export const SITE_URL = "https://pppmtl.com";
+/** This deployment's canonical origin, independent of any request headers. */
+export const SITE_URL = brandOrigin(getBrand(DEFAULT_BRAND_ID));
 
 /**
  * Absolute URL on the site the visitor is on: the brand picked by the domain (`src/config/brands.ts`), e.g.
- * "/menu" -> "https://pppmtl.com/menu" on pppmtl.com, "https://ooeuf.ca/menu" on ooeuf.ca.
+ * "/menu" -> "https://viennoise.ca/menu" on viennoise.ca, "https://ooeuf.ca/menu" on ooeuf.ca.
  */
 export function canonicalUrl(path: string): string {
   const origin = currentOrigin();

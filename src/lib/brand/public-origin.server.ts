@@ -23,3 +23,37 @@ export function viennoisePublicOrigin(): string {
   }
   return url.origin;
 }
+
+const primary = "https://viennoise.ca";
+const www = "https://www.viennoise.ca";
+
+/** Verify the actual return origin before creating an order, session or sign-in flow. */
+export function returnOriginReady(sandbox = false): boolean {
+  try {
+    const site = viennoisePublicOrigin();
+    return sandbox || site === primary || site === www;
+  } catch {
+    return false;
+  }
+}
+
+/** Keep the web cart, sign-in state and guest receipt on the configured host. */
+export function storefrontRedirect(request: Request): Response | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const url = new URL(request.url);
+  if (url.pathname === "/healthz" || url.pathname.startsWith("/api/")) return null;
+  if (!request.headers.get("accept")?.includes("text/html") && !url.pathname.startsWith("/auth/"))
+    return null;
+  const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = (forwarded || request.headers.get("host") || url.host).toLowerCase();
+  const source = "https://" + host.replace(/:443$/, "");
+  if (source !== primary && source !== www) return null;
+  if (!returnOriginReady()) return null;
+  const destination = viennoisePublicOrigin();
+  if (source === destination) return null;
+  // Concatenation keeps even a path starting with // on the selected origin.
+  return new Response(null, {
+    status: 308,
+    headers: { Location: destination + url.pathname + url.search, "Cache-Control": "no-store" },
+  });
+}

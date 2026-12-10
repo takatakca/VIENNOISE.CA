@@ -307,6 +307,22 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
     expect(calls.filter((u) => u.includes("/checkouts"))).toHaveLength(1);
   });
 
+  it("isolates the default deployment tenant even when reusing a pool", async () => {
+    const tenant = pppTenantId();
+    const { created, submitted } = await checkout();
+    expect(submitted.ok).toBe(true);
+    expect(await loadDurableOrder(created.id)).toMatchObject({ id: created.id });
+
+    vi.stubEnv("PPP_TENANT_ID", undefined);
+    expect(pppTenantId()).toBe("viennoise");
+    expect(await loadDurableOrder(created.id)).toBeNull();
+
+    vi.stubEnv("PPP_TENANT_ID", "pppmtl");
+    await expect(loadDurableOrder(created.id)).rejects.toThrow("PPP_TENANT_ID");
+    vi.stubEnv("PPP_TENANT_ID", tenant);
+    expect(await loadDurableOrder(created.id)).toMatchObject({ id: created.id });
+  });
+
   it("records a payment once, titles then prints one ticket, even across restarts and redeliveries", async () => {
     const { created } = await checkout();
     restart();

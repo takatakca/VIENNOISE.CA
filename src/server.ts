@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { storefrontRedirect } from "./lib/brand/public-origin.server";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -64,6 +65,8 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const redirect = storefrontRedirect(request);
+      if (redirect) return applyHttpSecurityHeaders(request, redirect);
       // Authenticate internal /dev pages before SSR, never public API or storefront routes.
       if (isProtectedDevPath(new URL(request.url).pathname) && !devRequestAuthorized(request)) {
         return applyHttpSecurityHeaders(request, devUnauthorizedResponse());

@@ -9,7 +9,7 @@
  */
 import { mappingForLocation } from "@/config/integration-locations";
 import { durableOrderStoreConfigured } from "@/lib/orders/database.server";
-import { viennoisePublicOrigin } from "@/lib/brand/public-origin.server";
+import { returnOriginReady, viennoisePublicOrigin } from "@/lib/brand/public-origin.server";
 import { optionalCredential } from "@/lib/integration/core/credentials.server";
 import { QUEBEC_TAX_RATES, type CloverTaxRate } from "./checkout";
 
@@ -66,6 +66,7 @@ export function cloverCheckoutConfigured(locationId: string): boolean {
     return false;
   }
   return (
+    returnOriginReady(cloverEnvironment() === "sandbox") &&
     cloverServesLocation(locationId) &&
     Boolean(cloverMerchantId() && cloverCheckoutKey() && cloverWebhookSecret())
   );

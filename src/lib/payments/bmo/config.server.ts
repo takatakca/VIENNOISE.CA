@@ -16,6 +16,8 @@
  *   BMO_CREDITOR_AGENT_ID                default "001" (BMO)
  *   BMO_REQUEST_EXPIRY_MINUTES           default 60
  */
+import { returnOriginReady } from "@/lib/brand/public-origin.server";
+
 export type BmoEnv = "sandbox" | "production";
 
 const env = (name: string) => process.env[name]?.trim() || "";
@@ -77,6 +79,7 @@ export function bmoSettings(): BmoSettings {
 /** What is still missing before requests can go out automatically (empty = ready). */
 export function bmoMissing(s = bmoSettings()): string[] {
   const missing: string[] = [];
+  if (!returnOriginReady(bmoEnv() === "sandbox")) missing.push("PUBLIC_SITE_URL");
   if (!s.clientId) missing.push("BMO_CLIENT_ID");
   if (!s.clientSecret) missing.push("BMO_CLIENT_SECRET");
   if (!s.creditorName) missing.push("BMO_CREDITOR_NAME");

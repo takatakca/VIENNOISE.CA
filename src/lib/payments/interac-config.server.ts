@@ -7,12 +7,14 @@
  * Orders wait for the money for minutes or hours, so outside a Clover sandbox the PostgreSQL order store is
  * required: a restart must never lose an order the customer is about to pay.
  */
+import { returnOriginReady } from "@/lib/brand/public-origin.server";
 import { cloverEnvironment } from "@/lib/integration/providers/clover/config.server";
 import { durableOrderStoreConfigured } from "@/lib/orders/database.server";
 
 export function interacRequestsEnabled(): boolean {
   const on = /^(true|on|yes|1)$/i.test(process.env["INTERAC_REQUESTS_ENABLED"]?.trim() ?? "");
-  return on && (durableOrderStoreConfigured() || cloverEnvironment() === "sandbox");
+  const sandbox = cloverEnvironment() === "sandbox";
+  return on && returnOriginReady(sandbox) && (durableOrderStoreConfigured() || sandbox);
 }
 
 export function interacAlertPhone(): string | null {

@@ -20,7 +20,7 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { createLocalJWKSet, jwtVerify, type JSONWebKeySet, type JWTPayload } from "jose";
 import { getCookie } from "@tanstack/react-start/server";
-import { viennoisePublicOrigin } from "@/lib/brand/public-origin.server";
+import { returnOriginReady, viennoisePublicOrigin } from "@/lib/brand/public-origin.server";
 import { cookieFrom, setCookieHeader, signValue, verifyValue } from "./signed-cookie";
 
 export const DEFAULT_TAKATAK_ISSUER = "https://pcjfahhlozsseqqevimi.supabase.co/auth/v1";
@@ -72,7 +72,10 @@ function cookieKey(): string | null {
 
 export function takatakAuthConfigured(): boolean {
   return Boolean(
-    env("TAKATAK_OAUTH_CLIENT_ID") && env("TAKATAK_OAUTH_CLIENT_SECRET") && cookieKey(),
+    returnOriginReady(true) &&
+    env("TAKATAK_OAUTH_CLIENT_ID") &&
+    env("TAKATAK_OAUTH_CLIENT_SECRET") &&
+    cookieKey(),
   );
 }
 

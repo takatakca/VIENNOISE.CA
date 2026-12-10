@@ -2,7 +2,7 @@
  * Viennoise PostgreSQL connection. SERVER ONLY.
  *
  *   DATABASE_URL   postgres://app:…@<host>:5432/viennoise — the limited application role (no SUPERUSER,
- *                  no BYPASSRLS), never the migration/admin user. Schema: db/migrations/0001 → 0003.
+ *                  no BYPASSRLS), never the migration/admin user. Schema: db/migrations/0001 → 0004.
  *   PPP_TENANT_ID  optional; the restaurant tenant this deployment serves (default "viennoise").
  *
  * The tenant is server configuration for this single-merchant site: one Clover merchant, one tenant. It is never
@@ -13,12 +13,17 @@
 import type { PppSqlPool } from "./postgres-transactions.server";
 
 export function durableOrderStoreConfigured(): boolean {
-  return Boolean(process.env["DATABASE_URL"]?.trim());
+  if (!process.env["DATABASE_URL"]?.trim()) return false;
+  pppTenantId();
+  return true;
 }
 
 export function pppTenantId(): string {
   const tenant = process.env["PPP_TENANT_ID"]?.trim() || "viennoise";
-  if (/^(ppp|pppmtl)$/i.test(tenant)) throw new Error("Use a dedicated Viennoise tenant");
+  const fixture = process.env["NODE_ENV"] === "test" && /^(test|other)_[\w-]+$/.test(tenant);
+  if (!/^viennoise(?:[-_][a-z0-9][a-z0-9_-]*)?$/.test(tenant) && !fixture) {
+    throw new Error("PPP_TENANT_ID does not match the Viennoise deployment");
+  }
   return tenant;
 }
 
@@ -50,6 +55,7 @@ async function createPool(connectionString: string): Promise<PgPoolLike> {
 export async function pppDatabasePool(): Promise<PppSqlPool> {
   const connectionString = process.env["DATABASE_URL"]?.trim();
   if (!connectionString) throw new Error("DATABASE_URL is not configured");
+  pppTenantId();
   if (!poolPromise) {
     poolPromise = createPool(connectionString).catch((error: unknown) => {
       poolPromise = null;

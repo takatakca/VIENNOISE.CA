@@ -1,11 +1,19 @@
-# PPPMTL PostgreSQL migration and tenant-isolation proof
+# Viennoise PostgreSQL rollout and tenant isolation
+
+## Viennoise deployment · 2026-12-10
+
+Use `PPP_TENANT_ID=viennoise` on the dedicated application. An unset or blank value resolves to `viennoise`. Use a separate namespace such as `viennoise-stage` for a non-production deployment. The server accepts `viennoise` or a namespace prefixed with `viennoise-` or `viennoise_`. Other brands, including `pppmtl`, are rejected before connecting. Only the test suite uses isolated `test_` and `other_` fixtures under `NODE_ENV=test`. The public hostname never selects a tenant.
+
+The `ppp` schema name is shared by the application code. Keep the SQL objects unchanged. For a new disposable database, follow migrations 0001 through 0004 in [CI](../.github/workflows/ci.yml), including the integration token table before applying grants. For an existing database, verify its role, grants, backup and migration history first. Confirm the tenant on staging with the limited role. The default change does not move orders or tokens. If an earlier deployment wrote under a different tenant, reconcile those records with the operator before switching. Do not grant this application access to another brand's orders.
+
+The procedure and historical notes below describe the inherited database design. For runtime settings, use this section and the scoped query at the end.
 
 **Status: NOT APPLIED to a live instance.** This runbook is for a provisioned PostgreSQL service or authorized tenant-scoped TAKATAK data service only. It does not create or bill for a Supabase project.
 
 ## Separation of responsibilities
 
 - TAKATAK is the canonical authority for verified people and memberships. `ppp.orders.customer_ref` may store a verified reference after TAKATAK Auth is integrated; never create a second master customer table.
-- PPPMTL stores its own restaurant-tenant order fulfilment, Clover provider IDs, deduplicated inbound events and outbox work.
+- Viennoise stores its own restaurant-tenant order fulfilment, Clover provider IDs, deduplicated inbound events and outbox work.
 - `tenant_id` must be derived **server-side** from a verified TAKATAK entitlement. Never allow it to come from cart JSON or a client-provided cookie.
 - Use a dedicated, least-privilege PostgreSQL application role with neither `SUPERUSER` nor `BYPASSRLS`. All three PPP tables force row-level security even for table owners, but PostgreSQL superusers/BYPASSRLS roles can bypass it.
 
@@ -87,7 +95,7 @@ The runtime still imports `src/lib/orders/order-store.server.ts` with `ordersPer
 
 ## 2026-10-29 — Runtime wiring and the production role
 
-The runtime now uses PostgreSQL whenever `DATABASE_URL` is set (`src/lib/orders/database.server.ts`). Apply 0001 → 0003 as the admin user, then connect the site as a separate login role with exactly these grants (the same as CI's `ppp_ci_role`):
+The runtime now uses PostgreSQL whenever `DATABASE_URL` is set (`src/lib/orders/database.server.ts`). Apply 0001 → 0004 in order on a fresh database as the migration role, then connect the site as a separate login role with exactly these grants (the same as CI's `ppp_ci_role`):
 
 ```sql
 CREATE ROLE ppp_app LOGIN PASSWORD '<random>' NOSUPERUSER NOBYPASSRLS;
@@ -101,6 +109,17 @@ GRANT EXECUTE ON FUNCTION ppp.finish_fulfillment(bigint,uuid,boolean,boolean,tex
 GRANT EXECUTE ON FUNCTION ppp.quarantine_expired_prints() TO ppp_app;
 ```
 
-A future migration that adds tables or functions must re-run the matching grants. Every query runs in `withPppTenantTransaction` with the tenant from `PPP_TENANT_ID` (default `pppmtl`). `src/lib/orders/__tests__/durable-orders.pg.test.ts` exercises the whole path as this role when `PPP_TEST_DATABASE_URL` is set.
+A future migration that adds tables or functions must re-run the matching grants. Every query runs in `withPppTenantTransaction` with the tenant from `PPP_TENANT_ID` (default `viennoise`). `src/lib/orders/__tests__/durable-orders.pg.test.ts` exercises the whole path as this role when `PPP_TEST_DATABASE_URL` is set.
 
-Manual review: `SELECT order_id, effect, state, attempts, last_error FROM ppp.fulfillment_outbox WHERE state = 'FAILED';` (run with `SELECT set_config('ppp.tenant_id','pppmtl',false);` first as `ppp_app`). A FAILED print means the ticket may or may not have printed: check the Clover order before reprinting by hand.
+For manual review, use the limited application role and keep the setting local to this transaction.
+
+```sql
+BEGIN READ ONLY;
+SELECT set_config('ppp.tenant_id', 'viennoise', true);
+SELECT order_id, effect, state, attempts, last_error
+FROM ppp.fulfillment_outbox
+WHERE tenant_id = current_setting('ppp.tenant_id', true) AND state = 'FAILED';
+ROLLBACK;
+```
+
+A failed print may have reached the printer. Check the Clover order before reprinting by hand.

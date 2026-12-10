@@ -9,7 +9,7 @@
  * Register this redirect URI with BMO:  <PUBLIC_SITE_URL>/auth/bmo/callback
  */
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
-import { viennoisePublicOrigin } from "@/lib/brand/public-origin.server";
+import { returnOriginReady, viennoisePublicOrigin } from "@/lib/brand/public-origin.server";
 import { adminRequestAuthorized } from "@/lib/security/admin.server";
 import { cookieFrom, setCookieHeader, signValue, verifyValue } from "@/lib/security/signed-cookie";
 import {
@@ -18,7 +18,7 @@ import {
   pppTenantId,
 } from "@/lib/orders/database.server";
 import { withPppTenantTransaction } from "@/lib/orders/postgres-transactions.server";
-import { bmoOAuthBaseUrl, bmoSettings } from "./config.server";
+import { bmoEnv, bmoOAuthBaseUrl, bmoSettings } from "./config.server";
 
 const SCOPES = [
   "bmo.tppinterac.payment-initiation.create",
@@ -216,7 +216,13 @@ export function startBmoConnect(request: Request): Response {
   if (!adminRequestAuthorized(request)) return redirect("/admin/sign-in?next=/admin/interac");
   const s = bmoSettings();
   const key = flowKey();
-  if (!s.clientId || !s.clientSecret || !key || !bmoOAuthBaseUrl())
+  if (
+    !s.clientId ||
+    !s.clientSecret ||
+    !key ||
+    !bmoOAuthBaseUrl() ||
+    !returnOriginReady(bmoEnv() === "sandbox")
+  )
     return redirect("/admin/interac?bmo=not_configured");
   const state = randomBytes(24).toString("base64url");
   const params = new URLSearchParams({

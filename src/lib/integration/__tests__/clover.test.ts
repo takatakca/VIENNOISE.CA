@@ -433,9 +433,9 @@ describe("cart -> Clover Hosted Checkout", () => {
       customer: { name: "Marie Tremblay", phone: "+1 (514) 555-0100", email: null },
       taxRates: QUEBEC_TAX_RATES,
       urls: {
-        success: "https://pppmtl.com/orders/ord_1?paid=1",
-        failure: "https://pppmtl.com/checkout?payment=failed",
-        cancel: "https://pppmtl.com/checkout?payment=cancelled",
+        success: "https://viennoise.ca/orders/ord_1?paid=1",
+        failure: "https://viennoise.ca/checkout?payment=failed",
+        cancel: "https://viennoise.ca/checkout?payment=cancelled",
       },
     });
     expect(body.customer).toEqual({
@@ -443,7 +443,7 @@ describe("cart -> Clover Hosted Checkout", () => {
       lastName: "Tremblay",
       phoneNumber: "5145550100",
     });
-    expect(body.redirectUrls.success).toBe("https://pppmtl.com/orders/ord_1?paid=1");
+    expect(body.redirectUrls.success).toBe("https://viennoise.ca/orders/ord_1?paid=1");
     const line = body.shoppingCart.lineItems[0]!;
     expect(line).toMatchObject({
       name: "Pita / Wrap Mixte — Shish Taouk & Shawarma",
@@ -637,7 +637,11 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     expect(headers["Authorization"]).toBe("Bearer priv_test");
     const sent = JSON.parse(String(checkoutCall.init!.body));
     expect(sent.shoppingCart.lineItems[0].price).toBe(1349);
-    expect(sent.redirectUrls.success).toContain(`/orders/${created.data.id}?paid=1`);
+    expect(sent.redirectUrls).toEqual({
+      success: `https://viennoise.ca/orders/${created.data.id}?paid=1`,
+      failure: "https://viennoise.ca/checkout?payment=failed",
+      cancel: "https://viennoise.ca/checkout?payment=cancelled",
+    });
 
     // Clover calls back: the order is paid; with a REST token the Clover order is titled and printed once.
     vi.stubEnv("CLOVER_API_TOKEN", "rest_test");
@@ -654,7 +658,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     const sig = `t=${t},v1=${createHmac("sha256", "whsec_test").update(`${t}.${raw}`).digest("hex")}`;
     const send = () =>
       handleCloverHostedCheckoutWebhook(
-        new Request("https://pppmtl.com/api/public/webhooks/provider?provider=clover", {
+        new Request("https://viennoise.ca/api/public/webhooks/provider?provider=clover", {
           method: "POST",
           body: raw,
           headers: { "clover-signature": sig },
@@ -724,7 +728,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     const t = Math.floor(Date.now() / 1000);
     const sig = `t=${t},v1=${createHmac("sha256", "whsec_test").update(`${t}.${raw}`).digest("hex")}`;
     await handleCloverHostedCheckoutWebhook(
-      new Request("https://pppmtl.com/api/public/webhooks/clover", {
+      new Request("https://viennoise.ca/api/public/webhooks/clover", {
         method: "POST",
         body: raw,
         headers: { "clover-signature": sig },
@@ -761,7 +765,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     const { handleCloverHostedCheckoutWebhook } =
       await import("@/lib/integration/providers/clover/webhook");
     const forged = await handleCloverHostedCheckoutWebhook(
-      new Request("https://pppmtl.com/api/public/webhooks/provider?provider=clover", {
+      new Request("https://viennoise.ca/api/public/webhooks/provider?provider=clover", {
         method: "POST",
         body: "{}",
         headers: { "clover-signature": "t=1,v1=00" },
@@ -788,7 +792,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     const digest = createHmac("sha256", "whsec_test").update(`${timestamp}.${raw}`).digest("hex");
     const send = () =>
       handleCloverHostedCheckoutWebhook(
-        new Request("https://pppmtl.com/api/public/webhooks/clover", {
+        new Request("https://viennoise.ca/api/public/webhooks/clover", {
           method: "POST",
           body: raw,
           headers: { "clover-signature": `t=${timestamp},v1=${digest}` },
@@ -822,7 +826,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     const digest = createHmac("sha256", "whsec_test").update(`${timestamp}.${raw}`).digest("hex");
     const send = () =>
       handleCloverHostedCheckoutWebhook(
-        new Request("https://pppmtl.com/api/public/webhooks/clover", {
+        new Request("https://viennoise.ca/api/public/webhooks/clover", {
           method: "POST",
           body: raw,
           headers: { "clover-signature": `t=${timestamp},v1=${digest}` },
@@ -852,7 +856,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
       const digest = createHmac("sha256", "whsec_test").update(`${t}.${raw}`).digest("hex");
       const signature = `t=${t},v1=${digest}`;
       return handleCloverHostedCheckoutWebhook(
-        new Request("https://pppmtl.com/api/public/webhooks/clover", {
+        new Request("https://viennoise.ca/api/public/webhooks/clover", {
           method: "POST",
           body: raw,
           headers: { "clover-signature": signature },
@@ -905,7 +909,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     const signature = `t=${t},v1=${digest}`;
     const send = () =>
       handleCloverHostedCheckoutWebhook(
-        new Request("https://pppmtl.com/api/public/webhooks/clover", {
+        new Request("https://viennoise.ca/api/public/webhooks/clover", {
           method: "POST",
           body: raw,
           headers: { "clover-signature": signature },
@@ -922,7 +926,6 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
 
   it("releases the delivery after unexpected reconciliation exceptions", async () => {
     vi.stubEnv("CLOVER_API_TOKEN", "rest_test");
-    vi.stubEnv("PUBLIC_SITE_URL", "not a valid URL");
     const { handleCloverHostedCheckoutWebhook } =
       await import("@/lib/integration/providers/clover/webhook");
     // Link the signed webhook's session to a real PPP-created Clover order.
@@ -947,6 +950,8 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     expect(created.ok).toBe(true);
     if (!created.ok) return;
     updateOrder(created.data.id, { providerOrderId: "SESSION_RETRY" });
+    // Break the configuration after checkout to exercise a reconciliation failure.
+    vi.stubEnv("PUBLIC_SITE_URL", "not a valid URL");
 
     const raw = JSON.stringify({
       status: "APPROVED",
@@ -959,7 +964,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     const digest = createHmac("sha256", "whsec_test").update(`${timestamp}.${raw}`).digest("hex");
     const send = () =>
       handleCloverHostedCheckoutWebhook(
-        new Request("https://pppmtl.com/api/public/webhooks/clover", {
+        new Request("https://viennoise.ca/api/public/webhooks/clover", {
           method: "POST",
           body: raw,
           headers: { "clover-signature": `t=${timestamp},v1=${digest}` },

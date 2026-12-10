@@ -76,6 +76,23 @@ try {
       "robots points to the wrong site",
     );
   }
+  const navigation = await fetch(
+    (live ? "https://www." + host : local) + "/checkout?payment=cancelled",
+    {
+      headers: {
+        accept: "text/html",
+        ...(live ? {} : { "x-forwarded-host": "www." + host, "x-forwarded-proto": "https" }),
+      },
+      signal: AbortSignal.timeout(15000),
+      redirect: "manual",
+    },
+  );
+  await navigation.body?.cancel();
+  assert(
+    [301, 302, 307, 308].includes(navigation.status),
+    "www navigation must use the canonical host",
+  );
+  assert.equal(navigation.headers.get("location"), origin + "/checkout?payment=cancelled");
   console.log(
     "Viennoise",
     live ? "public" : container ? "isolated image" : "CI loopback",
