@@ -32,11 +32,11 @@ function guestInput(data: PlaceOrderInput): PlaceOrderInput {
 export async function mobileCheck(
   input: unknown,
 ): Promise<{ valid: boolean; errors: OrderError[] }> {
-  const { validateOrder } = await import("@/lib/orders/order-service");
+  const { validateWebOrder } = await import("@/lib/orders/order-service");
   const { orderError } = await import("@/lib/orders/errors");
   if (!input || typeof input !== "object")
     return { valid: false, errors: [orderError("menu_changed")] };
-  return validateOrder(guestInput(input as PlaceOrderInput));
+  return validateWebOrder(guestInput(input as PlaceOrderInput));
 }
 
 export async function mobilePlace(input: unknown, scope: string): Promise<MobilePlaceResult> {
@@ -49,11 +49,11 @@ export async function mobilePlace(input: unknown, scope: string): Promise<Mobile
   if (!input || typeof input !== "object") {
     return { ok: false, order: null, token: null, error: orderError("menu_changed") };
   }
-  const { createOrder, submitOrder, validateOrder } = await import("@/lib/orders/order-service");
+  const { createOrder, submitOrder, validateWebOrder } = await import("@/lib/orders/order-service");
   const { unverifiedCheckoutCustomer } = await import("@/lib/security/guest-identity");
   const { toView } = await import("@/lib/orders/orders.functions");
   const data = guestInput(input as PlaceOrderInput);
-  const validation = validateOrder(data);
+  const validation = validateWebOrder(data);
   if (!validation.valid) {
     return {
       ok: false,

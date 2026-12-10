@@ -51,7 +51,9 @@ export function BrandFooter() {
               href="/#menu"
               className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
             >
-              {t("Our dishes", "Nos plats")}
+              {brand.id === "viennoise"
+                ? t("Our cakes", "Nos gâteaux")
+                : t("Our dishes", "Nos plats")}
             </a>
             <Link
               to="/menu"
@@ -77,6 +79,14 @@ export function BrandFooter() {
             >
               {t("Addresses", "Adresses")}
             </a>
+            {brand.id === "viennoise" && (
+              <a
+                href={lang === "fr" ? "/privacy.html#fr" : "/privacy.html#en"}
+                className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+              >
+                {t("Privacy", "Confidentialité", "Privacidad")}
+              </a>
+            )}
           </nav>
         </div>
       </div>

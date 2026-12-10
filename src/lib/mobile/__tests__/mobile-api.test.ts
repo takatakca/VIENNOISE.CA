@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   deviceScope,
   mobileCatalog,
+  viennoiseMobileCatalog,
   parseReceipts,
   receiptAllows,
 } from "@/lib/mobile/mobile-api.server";
@@ -42,6 +43,34 @@ describe("MontrealHub app catalog", () => {
     const off = mobileCatalog("https://pppmtl.com", { onlineOrdering: false, interac: true });
     expect(off.checkout.interac).toBe(false);
     expect(off.checkout.card).toBe(false);
+  });
+});
+
+describe("Viennoise mobile catalog", () => {
+  it("only lists approved pastries and kitchens, with a single checkout destination", () => {
+    const v = viennoiseMobileCatalog("https://viennoise.ca", {
+      onlineOrdering: false,
+      interac: true,
+    });
+    expect(v.items).toHaveLength(10);
+    expect(v.categories.reduce((n, c) => n + c.count, 0)).toBe(10);
+    expect(v.items.every((i) => i.image.startsWith("https://viennoise.ca/"))).toBe(true);
+    expect(v.brands.map((b) => b.id)).toEqual(["viennoise"]);
+    expect(v.locations.map((l) => l.id)).toEqual(["loc-ndg-somerled"]);
+    expect(v.locations[0]?.address).toContain("6280");
+    expect(v.kitchens.map((k) => k.id)).toEqual(["ndg", "st-leonard", "hochelaga"]);
+    expect(v.kitchens.find((k) => k.id === "hochelaga")?.hours).toBeNull();
+    expect(v.brands[0]?.kitchens.find((k) => k.kitchen === "hochelaga")?.links).toEqual([]);
+    expect(
+      v.kitchens
+        .filter((k) => k.id !== "hochelaga")
+        .every((k) => k.hours?.opens === "11:00" && k.hours.closes === "23:00"),
+    ).toBe(true);
+    expect(v.offers).toHaveLength(0);
+    expect(v.checkout.card).toBe(false);
+    expect(v.checkout.interac).toBe(false);
+    expect(v.legal.help).toBe("https://viennoise.ca/contact");
+    expect(JSON.stringify(v)).not.toMatch(/pppmtl\.com|PPP Pizzeria|6284 Avenue/i);
   });
 });
 

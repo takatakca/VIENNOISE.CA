@@ -17,6 +17,8 @@ import { menuRepository } from "@/lib/menu-repository";
 import {
   BRANDS,
   GROUP_PHONE,
+  getBrand,
+  kitchenFor,
   KITCHENS,
   PLATFORM_NAMES,
   brandPhone,
@@ -24,7 +26,7 @@ import {
   orderLinkUrl,
   type Brand,
 } from "@/config/brands";
-import { itemForClover, kitchenAddress } from "@/lib/brand/facts";
+import { brandItems, itemForClover, kitchenAddress } from "@/lib/brand/facts";
 import { brandMarkSvg } from "@/components/brand/brand-mark";
 import {
   DELIVERY_FEE_CENTS,
@@ -34,7 +36,7 @@ import {
   websiteDeliveryAt,
 } from "@/config/delivery";
 import { DEFAULT_TIP_PERCENT, MAX_TIP_CENTS, QUEBEC_TAX_RATES, TIP_PERCENTS } from "@/lib/pricing";
-import { restaurantLocations } from "@/config/locations";
+import { NDG_LOCATION_ID, restaurantLocations } from "@/config/locations";
 import type { MenuItem } from "@/data/menu";
 import type { OrderError } from "@/lib/orders/errors";
 import type { InternalOrder } from "@/lib/orders/types";
@@ -219,22 +221,111 @@ export function mobileCatalog(
         // A dish that is sold out or hidden on the website is hidden in the app too.
         rails: b.rails.map((r) => ({ ...r, itemIds: r.itemIds.filter((id) => known.has(id)) })),
       })),
-    checkout: {
-      onlineOrdering: flags.onlineOrdering,
-      card: flags.onlineOrdering,
-      interac: flags.onlineOrdering && flags.interac,
-      deliveryFeeCents: DELIVERY_FEE_CENTS,
-      deliveryLocationSlugs: DELIVERY_LOCATION_SLUGS,
-      deliveryAreas: DELIVERY_FSAS,
-      taxRates: QUEBEC_TAX_RATES,
-      tipPercents: [...TIP_PERCENTS],
-      defaultTipPercent: DEFAULT_TIP_PERCENT,
-      maxTipCents: MAX_TIP_CENTS,
-    },
+    checkout: mobileCheckout(flags),
     legal: {
       privacy: abs(origin, "/privacy.html"),
       dataDeletion: abs(origin, "/data-deletion.html"),
       help: abs(origin, "/help"),
+    },
+  };
+}
+
+function mobileCheckout(flags: { onlineOrdering: boolean; interac: boolean }) {
+  return {
+    onlineOrdering: flags.onlineOrdering,
+    card: flags.onlineOrdering,
+    interac: flags.onlineOrdering && flags.interac,
+    deliveryFeeCents: DELIVERY_FEE_CENTS,
+    deliveryLocationSlugs: DELIVERY_LOCATION_SLUGS,
+    deliveryAreas: DELIVERY_FSAS,
+    taxRates: QUEBEC_TAX_RATES,
+    tipPercents: [...TIP_PERCENTS],
+    defaultTipPercent: DEFAULT_TIP_PERCENT,
+    maxTipCents: MAX_TIP_CENTS,
+  };
+}
+/** Only NDG has checkout routing. Informational addresses never imply hours or availability. */
+export function viennoiseMobileCatalog(
+  origin: string,
+  flags: { onlineOrdering: boolean; interac: boolean },
+) {
+  const brand = getBrand("viennoise");
+  const view = brandView(brand, origin);
+  const ndg = kitchenFor(brand, "ndg");
+  const pickup = view.kitchens.find((k) => k.kitchen === "ndg");
+  const items = brandItems(brand)
+    .filter((i) => i.isAvailable)
+    .map((i) => ({
+      ...toMobileItem(i, origin),
+      thumb: abs(origin, i.thumbnail ?? i.image),
+    }));
+  const available = new Set(items.map((i) => i.id));
+
+  return {
+    version: MOBILE_API_VERSION,
+    generatedAt: new Date().toISOString(),
+    site: origin,
+    phone: view.phone,
+    items,
+    categories: menuRepository
+      .getCategories(null)
+      .filter((c) => items.some((i) => i.categoryId === c.id))
+      .map((c) => ({
+        id: c.id,
+        slug: c.slug,
+        sortOrder: c.sortOrder,
+        name: brand.seoDish,
+        description: brand.description,
+        image: items.find((i) => i.categoryId === c.id)!.thumb,
+        count: items.filter((i) => i.categoryId === c.id).length,
+      })),
+    popularItemIds: view.heroItemIds.filter((id) => available.has(id)),
+    offers: [],
+    locations: [
+      {
+        id: NDG_LOCATION_ID,
+        slug: "ndg",
+        kitchen: "ndg",
+        name: brand.name + " · " + ndg.labelFr,
+        address: kitchenAddress(ndg),
+        phone: view.phone.display,
+        delivery: websiteDeliveryAt(NDG_LOCATION_ID),
+        coords: null,
+        mapsUrl: pickup?.mapsUrl ?? null,
+        rating: null,
+        marketplaces: (pickup?.links ?? []).map((l) => ({
+          id: l.platform,
+          name: l.name,
+          url: l.url.fr,
+        })),
+      },
+    ],
+    kitchens: brand.kitchens.map(({ kitchen }) => {
+      const k = kitchenFor(brand, kitchen);
+      return {
+        id: k.id,
+        label: { en: k.labelEn, fr: k.labelFr },
+        area: k.area,
+        address: kitchenAddress(k),
+        hours: k.hours,
+      };
+    }),
+    brands: [
+      {
+        ...view,
+        logo: abs(origin, brand.logo!),
+        heroItemIds: view.heroItemIds.filter((id) => available.has(id)),
+        rails: view.rails.map((r) => ({
+          ...r,
+          itemIds: r.itemIds.filter((id) => available.has(id)),
+        })),
+      },
+    ],
+    checkout: mobileCheckout(flags),
+    legal: {
+      privacy: abs(origin, "/privacy.html"),
+      dataDeletion: abs(origin, "/data-deletion.html"),
+      help: abs(origin, "/contact"),
     },
   };
 }

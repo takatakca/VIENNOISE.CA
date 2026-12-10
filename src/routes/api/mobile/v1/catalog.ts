@@ -7,14 +7,15 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/mobile/v1/catalog")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        const { mobileCatalog, requestOrigin } = await import("@/lib/mobile/mobile-api.server");
+      GET: async () => {
+        const { viennoisePublicOrigin } = await import("@/lib/brand/public-origin.server");
+        const { viennoiseMobileCatalog } = await import("@/lib/mobile/mobile-api.server");
         const { orderAccessConfigured } = await import("@/lib/security/order-access.server");
         const { interacRequestsEnabled } = await import("@/lib/payments/interac-config.server");
         const { cloverCheckoutConfigured } =
           await import("@/lib/integration/providers/clover/config.server");
         const { NDG_LOCATION_ID } = await import("@/config/locations");
-        const body = mobileCatalog(requestOrigin(request), {
+        const body = viennoiseMobileCatalog(viennoisePublicOrigin(), {
           onlineOrdering: orderAccessConfigured() && cloverCheckoutConfigured(NDG_LOCATION_ID),
           interac: interacRequestsEnabled(),
         });

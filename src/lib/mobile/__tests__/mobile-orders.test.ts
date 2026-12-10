@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: { created: unknown[]; submitted: unknown[] } = { created: [], submitted: [] };
 const order = (id: string) => ({
@@ -23,8 +23,8 @@ const order = (id: string) => ({
   items: [],
 });
 
-vi.mock("@/lib/orders/order-service", () => ({
-  validateOrder: () => ({ valid: true, errors: [] }),
+vi.mock("@/lib/orders/order-service", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/orders/order-service")>()),
   createOrder: (request: unknown, scope: string) => {
     calls.created.push({ request, scope });
     return { ok: true, data: order("ord_phone12345") };
@@ -37,12 +37,24 @@ vi.mock("@/lib/orders/order-service", () => ({
   cancelOrder: async (id: string) => ({ ok: true, data: { ...order(id), status: "CANCELLED" } }),
 }));
 
-import { mobileCancel, mobilePlace, mobileStatus } from "@/lib/mobile/mobile-orders.server";
+import {
+  mobileCancel,
+  mobileCheck,
+  mobilePlace,
+  mobileStatus,
+} from "@/lib/mobile/mobile-orders.server";
 
 const input = {
   locationId: "loc-ndg-somerled",
   orderType: "PICKUP",
-  lines: [{ itemId: "x", quantity: 1, notes: "", selections: {} }],
+  lines: [
+    {
+      itemId: "cheesecake-amaretto",
+      quantity: 1,
+      notes: "",
+      selections: { "78WHGYVS6KC46": "1-mcx" },
+    },
+  ],
   customer: {
     customerId: "forged",
     takatakCustomerId: "forged-sub",
@@ -61,7 +73,33 @@ describe("MontrealHub phone orders", () => {
   beforeEach(() => {
     calls.created.length = 0;
     calls.submitted.length = 0;
-    process.env["PPP_ORDER_ACCESS_SECRET"] = "s".repeat(40);
+    vi.stubEnv("PPP_ORDER_ACCESS_SECRET", "s".repeat(40));
+    vi.stubEnv("CLOVER_ENV", "sandbox");
+    vi.stubEnv("CLOVER_MERCHANT_ID", "test-merchant");
+    vi.stubEnv("CLOVER_ECOMM_PRIVATE_KEY", "test-checkout");
+    vi.stubEnv("CLOVER_WEBHOOK_SECRET", "test-webhook");
+  });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("rejects an entire mixed-brand request before writing or submitting an order", async () => {
+    const bad = {
+      ...input,
+      lines: [
+        ...input.lines,
+        { ...input.lines[0], itemId: "coca-cola-coke", selections: {} },
+      ],
+    };
+    expect(await mobileCheck(bad)).toMatchObject({
+      valid: false,
+      errors: [{ code: "menu_changed" }],
+    });
+    expect(await mobilePlace(bad, "app:device")).toMatchObject({
+      ok: false,
+      error: { code: "menu_changed" },
+    });
+    expect(calls.created).toHaveLength(0);
+    expect(calls.submitted).toHaveLength(0);
   });
 
   it("refuses to take an order without the signing key", async () => {

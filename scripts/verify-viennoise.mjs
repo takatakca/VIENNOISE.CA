@@ -62,6 +62,29 @@ try {
         read(path, domain),
       ),
     );
+    const [appMenu, privacy, deletion, back] = await Promise.all(
+      ["/api/mobile/v1/catalog", "/privacy.html", "/data-deletion.html", "/app-return.html"].map(
+        (path) => read(path, domain),
+      ),
+    );
+    const catalog = JSON.parse(appMenu);
+    assert.deepEqual(
+      catalog.brands.map((b) => b.id),
+      ["viennoise"],
+    );
+    assert.deepEqual(
+      catalog.locations.map((l) => l.id),
+      ["loc-ndg-somerled"],
+    );
+    assert.equal(catalog.items.length, 10);
+    assert.equal(catalog.legal.help, origin + "/contact");
+    for (const page of [privacy, deletion, back]) {
+      assert(page.includes("La Viennoise"));
+      assert.doesNotMatch(page, /PPP Pizzeria|pppmtl\.com|Paiement reçu|Nothing was charged/i);
+    }
+    assert(privacy.includes("/data-deletion.html#fr"));
+    assert(deletion.includes("/privacy.html#en"));
+    assert(home.includes("/privacy.html#fr"));
     for (const html of [home, menu, order, contact, checkout]) {
       assert.match(html, /<html\b/i);
       assert.doesNotMatch(html, /Notre nouveau site arrive bientôt/i);
@@ -97,7 +120,7 @@ try {
     "Viennoise",
     live ? "public" : container ? "isolated image" : "CI loopback",
     sha,
-    "verified health and seven routes on each host",
+    "verified health and eleven routes on each host",
   );
 } finally {
   worker?.kill();
