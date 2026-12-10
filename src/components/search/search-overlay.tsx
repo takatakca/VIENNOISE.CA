@@ -337,7 +337,7 @@ export function SearchOverlay() {
                         >
                           <MenuImage
                             src={item.thumbnail ?? item.image}
-                            fit={item.imageFit}
+                            fit={item.imageFit ?? "cover"}
                             alt=""
                             variant="search"
                           />
