@@ -1,5 +1,22 @@
 # Viennoise — produits, visuels et prix vérifiés le 10 décembre 2026
 
+## Mise à jour du 10 décembre 2026 à 17 h 57 HNE
+
+Les deux créations Canva sur fond jaune correspondent aux images **actuellement publiées par Clover** pour les mêmes produits. Les anciennes photos neutres du dépôt diffèrent. Les fichiers du menu utilisent maintenant les JPEG publics 1 500 × 1 125, convertis sans recadrage en WebP 960 × 720 et en cartes 400 × 300. Le poids cumulé des deux cartes passe de 58 934 à 38 234 octets. Le visuel Citron du marchand montre un autre gâteau en gros plan. La carte jaune en pointe de 516 × 387 est conservée.
+
+| Visuel actif | Média Canva et page | JPEG public d’origine | SHA-256 du JPEG |
+|---|---|---|---|
+| Amaretto | DAGeHue3CPI p. 1, MAGeHhyGFTU | [Clover Amaretto](https://cloverstatic.com/menu-assets/items/CN917JJCM514Y_1500x1125.jpeg?v=1793293091576) | `75770bedcdee1e96d6cb3e85c1332154015893a5078ba6b25417eaeaee757f4f` |
+| Pistache | DAGeH2voHW8 p. 1, MAHL5XwzyGI | [Clover Pistache](https://cloverstatic.com/menu-assets/items/6JV0JDXBMS79A_1500x1125.jpeg?v=1793293199334) | `67ea7ee2305a6a076a7b6a071d9e98673b657ffadfdd2ebd1f033dace6c52559` |
+
+La page 2 de Pistache utilise le même média que la page 1. Elle ne prouve pas l’existence d’une photographie indépendante. Les compositions ne contiennent aucun tarif. Aucune modification de Canva, Clover ou DoorDash.
+
+Les quatre fiches publiques [Amaretto](https://6280.cloveronline.com/menu/cheesecake-amaretto-CN917JJCM514Y), [Pistache](https://6280.cloveronline.com/menu/cheesecake-pistache-6JV0JDXBMS79A), [Oreo](https://6280.cloveronline.com/menu/cheesecake-oreo-9BH4C37D32D98) et [Fraise](https://6280.cloveronline.com/menu/cheesecake-fraise-7BD48QYNE30F6) ont répondu HTTP 200. Dans chacune, le produit à 825 cents dépend du groupe 78WHGYVS6KC46 et le supplément HMFQK4T7NH4E2 est actif à 5 833 cents. Total 66,58 $. Le catalogue v3 donne 60,00 $ pour le ramassage en succursale, soit 51,75 $ de supplément attendu. Un changement sur ce groupe partagé affecterait quatre produits actifs. Ne pas réactiver Chocolat Chips. La protection du site ne concerne que les deux références Viennoise.
+
+Les tableaux ci-dessous documentent le rapprochement initial et les anciennes empreintes.
+
+---
+
 Les dix références du menu ont été rapprochées du catalogue maître v3, du snapshot Clover du 29 octobre 2026 et des designs Canva. La vitrine publique On2GO de Clover affiche les dix portions aux prix indiqués. Elle affiche le 6284 avenue Somerled. Le projet indique le 6280 pour la cuisine NDG. L’identité marchande et l’adresse de ramassage restent à rapprocher avant lancement.
 
 | Produit | Identifiant Clover | Canva, page 1 | Source du WebP | Portion, succursale | Entier, snapshot | Entier, maître v3 |

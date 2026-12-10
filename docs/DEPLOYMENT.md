@@ -1,5 +1,22 @@
 # VIENNOISE.CA — Deployment record
 
+## Contrôle du 10 décembre 2026 à 17 h 57 HNE
+
+Les deux accueils HTTPS renvoient la même page ON2GO de 1 952 octets, avec `noindex, follow`. SHA-256 du HTML `8b19c3450b5d7e6097748f670348d44cafd6b30f2e746c2b98f40c1bc7326b3b`. Les routes /menu, /order, /checkout, /contact, /robots.txt, /sitemap.xml et /healthz sont en 404. Le sous-domaine www a également répondu 404 à /healthz. ON2GO a donné 503 puis 200 sur deux nouvelles lectures. La console Coolify a expiré. Aucune ressource active propre à Viennoise n’a été confirmée.
+
+La vérification d’exploitation nº 32 du 28 novembre rattache historiquement le domaine à `static-sites`, un miroir figé à la construction. Vérifier les affectations actuelles et sauvegarder les règles par domaine ainsi que l’image avant tout changement. Une modification du contenu de l’ancien hébergement ne garantit pas une mise à jour du miroir. Préparer une application Nitro dédiée sans toucher aux autres marques. Conserver le rattachement précédent pour pouvoir le restaurer.
+
+### Vérifier une version
+
+- Construire depuis le dépôt avec `bun install --frozen-lockfile` puis `NITRO_PRESET=node-server bun run build`. En dehors de Git, fournir le SHA exact au build via SOURCE_COMMIT. Un SHA ajouté au démarrage ne modifie plus le résultat de /healthz. La commande `npm start` lance le serveur Node fourni par Nitro.
+- Dans le dépôt construit, `node scripts/verify-viennoise.mjs` lance en local le serveur isolé, sans variables de paiement ni base de données, et contrôle le SHA, la marque et les routes. Le SHA du commit de fusion temporaire d’une PR en CI peut différer de sa tête. Pour la production, utiliser uniquement le SHA de la version effectivement publiée.
+- Après bascule, exécuter `node scripts/verify-viennoise.mjs --live "$SHA_DEPLOYE"`. Ce contrôle effectue uniquement des lectures HTTPS de viennoise.ca et www.viennoise.ca. Il échoue actuellement dès /healthz. Vérifier ensuite les deux langues, les prix, les liens externes, la caisse sans débit et le retour arrière.
+- Le déploiement optionnel utilise VIENNOISE_DEPLOY_VIA_ACTIONS, VIENNOISE_COOLIFY_APPLICATION_UUID et le secret VIENNOISE_COOLIFY_API_TOKEN. Aucune variable activée ici. Le workflow exige le dépôt Viennoise, main, les deux domaines dédiés et le même SHA sur les deux réponses publiques. Le nom historique « PPPMTL CI » est celui du workflow de test du dépôt. Ne pas réutiliser de configuration marchande ou d’hébergement PPP.
+
+### Historique avant la vérification du miroir
+
+---
+
 Mise à jour : 10 décembre 2026.
 
 ## État : aucun déploiement de production prouvé

@@ -34,6 +34,8 @@ jobs:
       # Generate the routes before tsc checks new file-based routes.
       - name: Build Nitro Node server and generate route types
         run: bun run build
+      - name: Start built Viennoise privately and verify its revision, routes and menu
+        run: node scripts/verify-viennoise.mjs
       - name: Validate TypeScript
         run: bun run typecheck
       - name: Lint

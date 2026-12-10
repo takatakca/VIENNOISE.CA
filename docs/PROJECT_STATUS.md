@@ -1,5 +1,13 @@
 # VIENNOISE.CA — Project status
 
+## État prioritaire du 10 décembre 2026 à 17 h 57 HNE
+
+Le site public reste en attente. La [passation actuelle](AGENT_HANDOFF.md) et [le ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) remplacent les anciens SHA ci-dessous. Les deux cheesecakes entiers en écart sont à confirmer par téléphone. Dix pointes et huit gâteaux entiers sont contrôlés dans la PR. Le contrôle de version identifie désormais Viennoise. La cible historique `static-sites` reste à vérifier dans Coolify.
+
+### État antérieur
+
+---
+
 Dernière réconciliation : 10 décembre 2026. Mandat Matt reçu à 17 h 03 HNE.
 
 ## État

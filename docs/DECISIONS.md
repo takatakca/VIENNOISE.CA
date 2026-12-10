@@ -15,10 +15,10 @@ Mise à jour : 10 décembre 2026. Preuves seulement; aucune hypothèse ne vaut a
 
 ## Ouvert — ne pas inférer ni modifier
 
-- Point de vente Clover correct (6280 dans le bloc de marque, 6284 sur la vitrine publique) et URL officielle.
+- Application de la décision R-60 sur le marchand partagé de NDG. Le 6280 est confirmé, la vitrine affiche toujours 6284. Le lien de Saint-Léonard reste à établir.
 - Prix entier cheesecake : 66,58 $ calcul Clover contre 60,00 $ maître v3 pour Amaretto et Pistache.
 - Produits supplémentaires du catalogue maître, formats et portions.
-- Multiplicateurs de prix par canal et remises DUO/TRIO/COMBO.
+- Canal tarifaire du site. Aucun trio ou combo pour les desserts Viennoise.
 - Offre officielle, dates et conditions; existence et règles de fidélité.
 - Adresse commerciale publique, cuisines à publier et affichage « Même cuisine ».
 - Heures et disponibilité Uber Eats NDG.

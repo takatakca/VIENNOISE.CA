@@ -1,5 +1,24 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## 10 décembre 2026 · 17 h 57 HNE · Viennoise et Gâteaux Montréal
+
+**Production en attente. Avis « TERMINÉ — Viennoise » NON ENVOYÉ.** Le même projet couvre ces deux noms. Poursuivre la [PR nº 1](https://github.com/takatakca/VIENNOISE.CA/pull/1) en brouillon. La [dernière note du ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) donne le SHA final avec les résultats de CI. Les entrées plus anciennes ci-dessous décrivent des états historiques.
+
+### Modifications et essais
+
+- Le commit 7ec7ef21 isole le déploiement et la vérification de version. Les deux tâches de la [CI 48665874639](https://github.com/takatakca/VIENNOISE.CA/actions/runs/48665874639) ont réussi. Le déploiement reste désactivé.
+- Le lot 881e21f9 comprend les photos, le menu, le panier et la validation du format par le serveur. Le commit 8500bb2a02ecf4d1fa29a83c9ba87dfe3b97478b corrige le type de cadrage optionnel TS2375 signalé sur 881e21f9. Il teste aussi le rendu des dix fiches dans les deux langues. Les codes de la marque, la composition de la carte et les montants Clover sont inchangés.
+- Contrôles locaux en lots à mémoire limitée. 303 essais hors PostgreSQL réussis (293 et 10 en deux processus), puis deux essais de rendu sur vingt fiches FR/EN. Les 14 essais PostgreSQL ont leur propre tâche GitHub. Cinq contrôles de migrations réussis. Lint des fichiers modifiés et typage ciblé réussis. La compilation locale complète a été interrompue. Consulter les deux tâches du dernier SHA et le contrôle de démarrage Nitro avant de conclure.
+- Le catalogue distingue les pointes des entiers. Les dix pointes et les huit gâteaux entiers passent le calcul. Un ancien panier de cheesecake entier à 66,58 $ est rejeté sans conversion en pointe. En simulation, un supplément de 51,75 $ permet 60,00 $ avant extras. Les deux entiers en écart renvoient au téléphone pour confirmation. Le choix d’une pointe reste explicite.
+
+### Reprendre dans cet ordre
+
+1. Vérifier la cible Coolify historique `static-sites`, les deux domaines, la version de retour et la préproduction. La console a dépassé le délai de connexion. Ne pas remplacer le miroir partagé. Voir [DEPLOYMENT](DEPLOYMENT.md).
+2. La décision R-60 fixe le 6280 à NDG. Faire corriger l’en-tête 6284 du marchand partagé et contrôler les quatre saveurs du groupe de format commun avec l’opérateur habilité. Les deux références de la marque sont Amaretto et Pistache. Vérifier séparément le routage de Saint-Léonard. Voir [visuels et prix](VIENNOISE-VISUELS-PRIX.md).
+3. Après correction marchande, relire les prix publics, actualiser le snapshot depuis la source autorisée et adapter les tests du cas historique. Vérifier en préproduction les deux entiers, les extras, la caisse sans débit, la persistance et le webhook hors production. Rejouer le contrôle public avec le SHA exact puis les parcours sur mobile et ordinateur. Ne pas publier une promesse de délai ou de nombre de portions sans données de la pâtisserie.
+
+---
+
 ## 10 décembre 2026 — finalisation Matt, 17 h 03 HNE
 
 **État : NON FINALISÉ / NON LIVE.** Dépôt exact : takatakca/VIENNOISE.CA. PR #1 demeure ouverte et en brouillon. Branche applicative : taktak/clone-pppmtl-site. SHA de code vérifié pendant cette relève : c435f55a5325f0bd5944a6d5ad05ad2617d327af. CI #16, run 48660025272 sur ce SHA : SUCCESS; les deux tâches (qualité, build, lint, tests et PostgreSQL/isolation) sont terminées avec succès. La branche principale main reste distincte du code applicatif de la PR.

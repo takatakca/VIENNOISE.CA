@@ -1,0 +1,80 @@
+// Read-only verification. The CI child gets no environment credentials, DB or payment settings.
+import { strict as assert } from "node:assert";
+import { spawn, execFileSync } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+
+const live = process.argv[2] === "--live";
+const sha = live
+  ? process.argv[3]
+  : execFileSync("git", ["rev-parse", "--verify", "HEAD"], { encoding: "utf8" }).trim();
+assert.match(sha ?? "", /^[0-9a-f]{40}$/, "Expected an exact build revision");
+const port = "38147";
+const local = "http://127.0.0.1:" + port;
+const origin = "https://viennoise.ca";
+const host = "viennoise.ca";
+const worker = live
+  ? null
+  : spawn(process.execPath, [".output/server/index.mjs"], {
+      env: { NODE_ENV: "production", HOST: "127.0.0.1", PORT: port },
+      stdio: "inherit",
+    });
+
+async function read(path, domain = host) {
+  const url = (live ? "https://" + domain : local) + path;
+  const response = await fetch(url, {
+    headers: live ? {} : { "x-forwarded-host": domain, "x-forwarded-proto": "https" },
+    signal: AbortSignal.timeout(15000),
+    redirect: "manual",
+  });
+  assert.equal(response.status, 200, domain + path + " HTTP " + response.status);
+  const text = await response.text();
+  assert(text.length > 0, path + " is empty");
+  return text;
+}
+
+try {
+  if (worker) {
+    for (let i = 0; i < 50; i++) {
+      assert.equal(worker.exitCode, null, "Nitro stopped during startup");
+      try {
+        const r = await fetch(local + "/healthz", {
+          signal: AbortSignal.timeout(1500),
+          redirect: "manual",
+        });
+        await r.body?.cancel();
+        break;
+      } catch {
+        await delay(200);
+      }
+    }
+  }
+  for (const domain of [host, "www." + host]) {
+    const health = JSON.parse(await read("/healthz", domain));
+    assert.equal(health.service, "viennoise");
+    assert.equal(health.status, "ok");
+    assert.equal(health.commit, sha, domain + " has the wrong build");
+  }
+  const [home, menu, order, contact, checkout, sitemap, robots] = await Promise.all(
+    ["/", "/menu", "/order", "/contact", "/checkout", "/sitemap.xml", "/robots.txt"].map((path) =>
+      read(path),
+    ),
+  );
+  for (const html of [home, menu, order, contact, checkout]) {
+    assert.match(html, /<html\b/i);
+    assert.doesNotMatch(html, /Notre nouveau site arrive bientôt/i);
+  }
+  assert(menu.includes(origin + "/menu"), "Menu URL missing");
+  for (const name of ["Cheesecake Pistache", "Cheesecake Amaretto"])
+    assert(menu.includes(name), name + " missing");
+  for (const path of ["/", "/menu", "/order", "/contact"])
+    assert(sitemap.includes("<loc>" + origin + path + "</loc>"), path + " missing in sitemap");
+  assert(robots.includes("Sitemap: " + origin + "/sitemap.xml"), "robots points to the wrong site");
+  console.log(
+    "Viennoise",
+    live ? "public" : "CI loopback",
+    sha,
+    "verified on both health endpoints and seven routes",
+  );
+} finally {
+  worker?.kill();
+}
