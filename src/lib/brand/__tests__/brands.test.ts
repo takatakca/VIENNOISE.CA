@@ -25,9 +25,38 @@ import {
   llmsTxt,
   hubLlmsTxt,
 } from "@/lib/brand/facts";
+import { searchMenu } from "@/lib/search";
 import { brandJsonLd } from "@/lib/brand/schema";
 
 const franchise = BRANDS.filter((b) => b.id !== "ppp");
+
+describe("Gâteaux Montréal storefront", () => {
+  const brand = BRANDS.find((b) => b.id === "viennoise")!;
+
+  it("limits search results and category suggestions to the cake menu", () => {
+    const catalog = brandItems(brand);
+    const context = { lang: "fr" as const };
+    expect(searchMenu("pizza", context, catalog).isEmpty).toBe(true);
+    const results = searchMenu("Ferrero", context, catalog);
+    expect(results.items.map((item) => item.nameFr)).toContain("Gâteau Ferrero Rocher");
+    expect(results.items.every((item) => catalog.includes(item))).toBe(true);
+    const categories = new Set(catalog.map((item) => item.categoryId));
+    expect(
+      [...results.categories, ...results.related].every((category) => categories.has(category.id)),
+    ).toBe(true);
+  });
+
+  it("publishes the brand order destination without advertising the shared pickup address", () => {
+    const menu = llmsTxt(brand);
+    const graph = JSON.stringify(brandJsonLd(brand));
+    for (const source of [menu, graph]) {
+      expect(source).toContain("https://viennoise.ca/order#menu");
+      expect(source).not.toContain("clover.com/online-ordering/6280");
+    }
+    expect(menu).toContain("https://viennoise.ca/contact");
+    expect(menu).not.toContain("/gift-cards");
+  });
+});
 
 describe("brand registry", () => {
   it("has one brand per domain and unique ids", () => {

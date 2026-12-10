@@ -1,5 +1,23 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## 10 décembre 2026 — Gâteaux Montréal / Viennoise — mandat de 16 h 53 HNE
+
+NON FINALISÉ. La PR nº 1 réunit le logo et les dix visuels de f87ed36 et les corrections du parcours client de 416b7085abaff391abceb1d655cc7223296305fb. Les deux tâches de la CI 48659124221 ont réussi, y compris l’isolation PostgreSQL. La production sert encore la page d’attente avec noindex. L’accueil a répondu 200 et les routes /menu, /order, /contact, /healthz, /sitemap.xml et /robots.txt ont répondu 404.
+
+Parcours corrigé dans la PR. La recherche ouvre la fiche du dessert et reste dans les dix produits de la carte. Le panier de Gâteaux Montréal utilise les liens marchands de la marque. Le bouton du site conduit au choix du dessert au lieu de diriger le client vers le comptoir Clover partagé. Le panier et la caisse présentent le comptoir de la marque, les horaires documentés et le téléphone. Les liens du pied de page atteignent le menu et les adresses. Le sitemap et llms.txt pointent vers la page de contact. La fiche produit comprend un libellé pour les instructions et le choix du format est lisible au clavier.
+
+Vérification sur la version construite. Aux formats 390 × 844 et 1440 × 900, le parcours recherche Ferrero → gâteau complet → panier à 58,95 $ → caisse → validation des coordonnées a réussi. Le formulaire vide a ciblé le nom, avec zéro requête POST lors du clic. Axe n’a relevé aucune violation sur les quatre vues examinées aux deux dimensions (menu, fiche, coordonnées, contact). Les 39 destinations internes (routes et ancres) collectées sur six pages répondent correctement. Les cinq URL du sitemap répondent 200 directement. Sur le menu mobile, une mesure locale, ressources tierces bloquées, donne LCP 200 ms et CLS 0. Ces résultats ne mesurent pas la performance des clients en production.
+
+La suite locale a réussi 299 tests. Les 14 tests dépendant de PostgreSQL ont été ignorés localement et sont couverts par une tâche GitHub dédiée.
+
+Prix et ramassage. Les 20 options de format des dix desserts ont été exercées dans l’interface. Les huit gâteaux donnent 7,99 $ la portion et 58,95 $ entiers. Les deux cheesecakes donnent 8,25 $ la portion et 66,58 $ entiers. Les fiches Clover publiques Amaretto CN917JJCM514Y et Pistache 6JV0JDXBMS79A affichent chacune un supplément de 58,33 $ pour le format complet. Le catalogue maître v3 indique 60,00 $ l’unité entière, soit 6,58 $ d’écart sur chacun. La vitrine marchande Clover affiche 6284 avenue Somerled, contre 6280 pour Gâteaux Montréal. Aucune configuration marchande ni aucun prix modifié.
+
+Relève. Matt ou l’opérateur marchand doit identifier la fiche officielle correspondant au 6280 et faire concorder le prix du format entier pour Amaretto et Pistache entre le maître et Clover. Reprendre sur la PR nº 1 et le ticket nº 2 de VIENNOISE.CA. Relire ces deux fiches et le supplément sur le menu public. Identifier la cible de préproduction de viennoise.ca avec un accès au domaine, vérifier le certificat et le parcours de commande sans débit, puis publier et recontrôler les routes et la version servie. Les notes d’hébergement citent Mochahost/cPanel. Aucun rattachement de production Coolify n’a été vérifié. Le périmètre commercial au-delà des dix desserts, les disponibilités par canal, les délais de précommande et les portions des entiers restent à valider. Mlles Gâteaux publie une offre de précommande que nos conditions commerciales actuelles ne permettent pas de promettre.
+
+Aucune transaction, signature ou approbation Gmail. Avis « TERMINÉ — Gâteaux Montréal » NON ENVOYÉ.
+
+[CI du code](https://github.com/takatakca/VIENNOISE.CA/actions/runs/48659124221) · [Suivi du projet](https://github.com/takatakca/VIENNOISE.CA/issues/2) · [Catalogue et visuels](VIENNOISE-VISUELS-PRIX.md)
+
 ## 10 décembre 2026 — reprise après e12b794
 
 PR #1 en brouillon. Visuels, logo, prix et deux écarts de cheesecake dans [le rapprochement par produit](VIENNOISE-VISUELS-PRIX.md). Le menu, les fiches et les données structurées utilisent les visuels vérifiés. Le champ d’instructions a un libellé associé et les pages de franchise ont un accès clavier au contenu. Les demandes automatiques BMO exigent désormais un créancier configuré explicitement.
