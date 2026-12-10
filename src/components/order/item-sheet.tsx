@@ -79,7 +79,13 @@ export function ItemSheet({
         className="flex max-h-[92dvh] w-full max-w-2xl flex-col border border-border bg-card promo-in"
       >
         <div className="relative">
-          <MenuImage src={item.image} alt={name} variant="promo" priority />
+          <MenuImage
+            src={item.image}
+            alt={name}
+            fit={item.imageFit ?? "cover"}
+            variant="promo"
+            priority
+          />
           <div className="absolute right-3 top-3 flex gap-2">
             <button
               type="button"
@@ -203,15 +209,18 @@ export function ItemSheet({
             </div>
           )}
 
-          <label className="mt-6 block text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
+          <label
+            htmlFor="item-special-instructions"
+            className="mt-6 block text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground"
+          >
             {t("Special instructions", "Instructions spéciales")}
           </label>
           <textarea
+            id="item-special-instructions"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             maxLength={200}
-            placeholder={t("No pickles, extra sauce…", "Sans cornichons, extra sauce…")}
             className="mt-2 w-full resize-none border border-border bg-background px-3 py-2 text-sm focus-ppp"
           />
 

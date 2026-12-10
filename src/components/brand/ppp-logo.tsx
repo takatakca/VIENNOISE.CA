@@ -38,10 +38,10 @@ export function PPPLogo({
   const isPPP = brand.id === "ppp";
   return (
     <span className="flex items-center gap-2">
-      {isPPP ? (
+      {isPPP || brand.logo ? (
         <img
-          src={LOGO_SRC}
-          alt="PPP Pizzeria"
+          src={brand.logo ?? LOGO_SRC}
+          alt={brand.name}
           loading={variant === "header" ? "eager" : "lazy"}
           decoding="async"
           className={`${BOX[variant]} object-contain ${className}`}

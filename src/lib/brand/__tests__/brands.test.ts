@@ -15,6 +15,7 @@ import {
 import { cloverPhotoIds } from "@/data/clover/photos.generated";
 import {
   brandExtras,
+  brandItems,
   brandSeo,
   h1Line,
   hasDelivery,
@@ -44,6 +45,24 @@ describe("brand registry", () => {
         expect(cloverPhotoIds.includes(id), `${b.id} ${id} photo`).toBe(true);
       }
     }
+  });
+
+  it("uses the verified Viennoise photos only for its own menu items", () => {
+    const brand = BRANDS.find((b) => b.id === "viennoise")!;
+    const items = brandItems(brand);
+    expect(items).toHaveLength(10);
+    for (const item of items) {
+      expect(item.image).toContain(item.cloverItemId);
+      expect(item.thumbnail).toBeTruthy();
+      expect(item.imageFit).toBe("contain");
+      expect(item.image).not.toBe(itemForClover(item.cloverItemId!)?.image);
+    }
+    expect(
+      brandItems(
+        BRANDS.find((b) => b.id === "ppp")!,
+        brandDishIds(brand),
+      ),
+    ).toEqual(brandDishIds(brand).map(itemForClover));
   });
 
   it("never links or names Po Poulet NDG (DoorDash 27982486)", () => {

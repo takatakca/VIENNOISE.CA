@@ -19,6 +19,7 @@ import {
   brandSeo,
   googleMapsUrl,
   itemForClover,
+  brandItems,
   primaryOrderUrl,
 } from "@/lib/brand/facts";
 import type { MenuItem } from "@/data/menu";
@@ -76,6 +77,7 @@ export function brandJsonLd(brand: Brand) {
       keywords: brandKeywords(brand).join(", "),
       url: `${origin}/`,
       telephone: phone.e164,
+      ...(brand.logo ? { logo: abs(origin, brand.logo) } : {}),
       ...(heroImages.length ? { image: heroImages } : {}),
       servesCuisine: ["Fast food", ...brand.cuisine.fr],
       areaServed: AREA_SERVED[id].map((name) => ({ "@type": "Place", name })),
@@ -123,10 +125,7 @@ export function brandJsonLd(brand: Brand) {
       "@type": "MenuSection",
       name: rail.title.fr,
       hasMenuItem: [
-        ...rail.items
-          .map(itemForClover)
-          .filter((i): i is MenuItem => i !== null)
-          .map((i) => menuItemLd(origin, i)),
+        ...brandItems(brand, rail.items).map((i) => menuItemLd(origin, i)),
         ...(rail.extras ?? []).map(extraItemLd),
       ],
     })),

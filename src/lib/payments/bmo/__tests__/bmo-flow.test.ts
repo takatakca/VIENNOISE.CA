@@ -14,6 +14,7 @@ import {
   resetBmoTokensForTests,
   startBmoConnect,
 } from "../oauth.server";
+import { bmoConfigured, bmoMissing } from "../config.server";
 import { handleBmoPush } from "../push.server";
 import { pollBmoRequests, requestInteracViaBmo } from "../requests.server";
 
@@ -131,6 +132,7 @@ describe("Interac through BMO Instant Payments (request money)", () => {
       PPP_ADMIN_SESSION_SECRET: ADMIN_SIGNING,
       BMO_CLIENT_ID: "bmo-client",
       BMO_CLIENT_SECRET: "bmo-secret",
+      BMO_CREDITOR_NAME: "Test merchant",
       BMO_CREDITOR_ACCOUNT: "00012-1234567",
       BMO_ENCRYPTION_PUBLIC_KEY: bmoKeys.publicKey.replace(/\n/g, "\\n"),
       BMO_ENCRYPTION_KEY_ID: "bmo-key-1",
@@ -247,6 +249,13 @@ describe("Interac through BMO Instant Payments (request money)", () => {
       }),
     );
   }
+
+  it("requires an explicit creditor name before a money request can be made", () => {
+    vi.stubEnv("BMO_CREDITOR_NAME", "");
+    expect(bmoMissing()).toContain("BMO_CREDITOR_NAME");
+    expect(bmoConfigured()).toBe(false);
+    expect(calls).toHaveLength(0);
+  });
 
   it("Connect BMO needs an admin session and a matching state, then keeps the tokens", async () => {
     const anonymous = startBmoConnect(new Request("https://pppmtl.com/auth/bmo/connect"));

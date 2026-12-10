@@ -1,5 +1,12 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## 10 décembre 2026 — reprise après e12b794
+
+PR #1 en brouillon. Visuels, logo, prix et deux écarts de cheesecake dans [le rapprochement par produit](VIENNOISE-VISUELS-PRIX.md). Le menu, les fiches et les données structurées utilisent les visuels vérifiés. Le champ d’instructions a un libellé associé et les pages de franchise ont un accès clavier au contenu. Les demandes automatiques BMO exigent désormais un créancier configuré explicitement.
+
+Le domaine public renvoie HTTP 200 avec une page d’attente et la directive noindex. Les liens FR/EN ouvrent la fiche ON2GO, qui mène à Clover pour NDG. La vitrine Clover montre les dix desserts et indique le 6284. Prochaine étape commerciale : confirmer ce rattachement NDG et le tarif entier des cheesecakes. Prochaine étape technique : vérifier la cible de déploiement Mochahost/cPanel et l’environnement de préproduction du site. La CI PostgreSQL de e12b794 a réussi (run 48593105133). L’avis TERMINÉ reste NON ENVOYÉ.
+
+
 ## 2026-12-09 soir — reprise (Taktak / Claude)
 
 - État relu : PR #1 brouillon, tête de branche 2500407 (autre agent : formatage Prettier, retrait du workflow mobile); CI verte sur cette tête (run 48412896852). Local : tsc 0, vitest 295 verts / 14 ignorés. main inchangé (9bae5c4).

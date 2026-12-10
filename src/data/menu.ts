@@ -55,6 +55,8 @@ export interface MenuItem {
   /** Optional Spanish search aliases; trilingual synonyms also come from food-terms. */
   aliasesEs?: string[];
   image: string;
+  thumbnail?: string;
+  imageFit?: "contain";
   /** CAD. null when pricing is configured per location and not confirmed here. */
   price: number | null;
   /** Struck-through reference price when a configured promo is active. */

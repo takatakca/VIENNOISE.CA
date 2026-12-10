@@ -31,10 +31,21 @@ export function itemForClover(cloverId: string): MenuItem | null {
   return site ? menuRepository.getItem(site) : null;
 }
 
-export function brandItems(brand: Brand): MenuItem[] {
-  return brandDishIds(brand)
-    .map(itemForClover)
-    .filter((i): i is MenuItem => i !== null);
+const viennoisePhotos = import.meta.glob<string>("/src/assets/viennoise/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+export function brandItems(brand: Brand, ids = brandDishIds(brand)): MenuItem[] {
+  return ids.flatMap((id) => {
+    const item = itemForClover(id);
+    if (!item) return [];
+    const image = brand.id === "viennoise" && viennoisePhotos[`/src/assets/viennoise/${id}.webp`];
+    if (!image) return [item];
+    const thumbnail = viennoisePhotos[`/src/assets/viennoise/${id}-card.webp`] ?? image;
+    return [{ ...item, image, thumbnail, imageFit: "contain" as const }];
+  });
 }
 
 export function kitchenAddress(k: Kitchen): string {

@@ -13,7 +13,7 @@ import {
   type Kitchen,
   type OrderLink,
 } from "@/config/brands";
-import { itemForClover } from "@/lib/brand/facts";
+import { brandItems, itemForClover } from "@/lib/brand/facts";
 import type { MenuItem } from "@/data/menu";
 
 export { itemForClover };
@@ -36,14 +36,13 @@ export function useIsPPP(): boolean {
   return useBrand().id === "ppp";
 }
 
-export function railItems(rail: BrandRail): MenuItem[] {
-  return rail.items.map(itemForClover).filter((i): i is MenuItem => i !== null);
-}
-
 /** The brand's own dishes, rail by rail. */
 export function useBrandRails(): Array<{ rail: BrandRail; items: MenuItem[] }> {
   const brand = useBrand();
-  return useMemo(() => brand.menu.map((rail) => ({ rail, items: railItems(rail) })), [brand]);
+  return useMemo(
+    () => brand.menu.map((rail) => ({ rail, items: brandItems(brand, rail.items) })),
+    [brand],
+  );
 }
 
 export interface BrandKitchenView {

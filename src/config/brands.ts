@@ -110,6 +110,7 @@ export interface Brand {
   /** Other names the same restaurant is known by (schema.org alternateName). */
   alternateNames?: string[];
   icon: BrandIcon;
+  logo?: string;
   /** Button colour (white text on it). */
   primary: string;
   /** Light colours for words and the gradient on the dark page. */
@@ -1163,6 +1164,7 @@ export const BRANDS: Brand[] = [
   {
     id: "viennoise",
     domain: "viennoise.ca",
+    logo: "/brand/la-viennoise.png",
     // viennoise.ca carries Gâteau Montréal (owner: "gateaumtl = viennoise"), the name on its Google profile.
     name: "Gâteau Montréal",
     alternateNames: ["La Viennoise", "Gâteaux Montréal"],

@@ -81,7 +81,7 @@ Built against BMO's published spec "Instant Payments - CA" 4.3.1 and "Push Notif
 | `BMO_CLIENT_ID`, `BMO_CLIENT_SECRET`                 | from the BMO app                                                                              |
 | `BMO_API_KEY`                                        | only if BMO gives a separate API key (default: the client id)                                 |
 | `BMO_CREDITOR_ACCOUNT`                               | the BMO account that receives the money, in the format BMO asks for                           |
-| `BMO_CREDITOR_NAME`                                  | name on the request (default `PPP Pizzeria`)                                                  |
+| `BMO_CREDITOR_NAME`                                  | verified creditor name on the request (required)                                                  |
 | `BMO_ENCRYPTION_PUBLIC_KEY`, `BMO_ENCRYPTION_KEY_ID` | BMO's public key (PEM) and its id                                                             |
 | `BMO_PRIVATE_KEY`                                    | our private key (PEM; `\n` for line breaks is fine)                                           |
 | `BMO_PUSH_SECRET`                                    | the value BMO sends in `x-api-key` / `Authorization` on notifications                         |

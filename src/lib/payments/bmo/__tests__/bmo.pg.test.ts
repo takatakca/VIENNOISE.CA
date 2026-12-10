@@ -72,6 +72,7 @@ describe.skipIf(!databaseUrl)("BMO Interac on PostgreSQL", () => {
       PPP_ADMIN_SESSION_SECRET: SIGNING,
       BMO_CLIENT_ID: "bmo-client",
       BMO_CLIENT_SECRET: "bmo-secret",
+      BMO_CREDITOR_NAME: "Test merchant",
       BMO_CREDITOR_ACCOUNT: "00012-1234567",
       BMO_PAYLOAD_ENCRYPTION: "off",
       BMO_PUSH_SECRET: "push-secret-value",

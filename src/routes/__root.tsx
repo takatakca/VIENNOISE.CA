@@ -122,7 +122,8 @@ function franchiseHead(brand: Brand, preview: boolean) {
         href: "https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700;800&display=swap",
       },
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: brandMarkDataUrl(brand) },
+      { rel: "icon", href: brand.logo ?? brandMarkDataUrl(brand) },
+      ...(brand.logo ? [{ rel: "apple-touch-icon", href: brand.logo }] : []),
     ],
     styles: [{ children: brandCss(brand) }],
   };

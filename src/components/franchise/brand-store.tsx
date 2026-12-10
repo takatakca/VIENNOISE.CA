@@ -11,7 +11,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { usePPP } from "@/context/ppp-store";
-import { brandKitchens, railItems, useBrand } from "@/context/brand";
+import { brandKitchens, useBrand } from "@/context/brand";
 import {
   KITCHENS,
   kitchenFor,
@@ -48,11 +48,11 @@ const CHANNEL_ID = { ubereats: "uber_eats", doordash: "doordash", skip: "skip" }
 
 /** Square brand mark (the logo) of any brand, not only the site's own. */
 export function BrandMark({ brand, className = "" }: { brand: Brand; className?: string }) {
-  if (brand.id === "ppp") {
+  if (brand.logo || brand.id === "ppp") {
     return (
       <img
-        src="/brand/ppp-pizzeria-logo.png"
-        alt="PPP Pizzeria"
+        src={brand.logo ?? "/icons/ppp-512.png"}
+        alt={brand.name}
         className={`bg-black object-contain p-1 ${className}`}
         loading="lazy"
       />
@@ -102,7 +102,13 @@ function DishRow({ item, onOpen }: { item: MenuItem; onOpen: (i: MenuItem) => vo
           <span className="mt-auto pt-2 font-semibold text-accent">{money(item.price, lang)}</span>
         </span>
         <span className="relative shrink-0">
-          <MenuItemImage src={thumb(item.image)} alt={name} variant="list" className="rounded-lg" />
+          <MenuItemImage
+            src={item.thumbnail ?? thumb(item.image)}
+            alt=""
+            fit={item.imageFit ?? "cover"}
+            variant="list"
+            className="rounded-lg"
+          />
           <span
             aria-hidden
             className="absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-background text-foreground shadow-lg ring-1 ring-border transition-transform group-hover:scale-110"
@@ -213,7 +219,7 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
   const rails = brand.menu.map((rail, i) => ({
     rail,
     id: `section-${i + 1}`,
-    items: railItems(rail),
+    items: brandItems(brand, rail.items),
   }));
 
   return (
