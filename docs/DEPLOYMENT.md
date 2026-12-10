@@ -1,5 +1,17 @@
 # VIENNOISE.CA — Deployment record
 
+## Gâteaux Montréal et Viennoise · 10 décembre 2026 · accès de production
+
+Les deux hôtes [viennoise.ca](https://viennoise.ca/) et [www.viennoise.ca](https://www.viennoise.ca/) répondent 200 sur la page d’attente avec `noindex, follow`. Le lien mène à [ON2GO](https://on2go.ca/restaurants/gateaux-montreal/). Les deux réponses à `/healthz` sont 404. Les six autres codes 404 ci-dessous proviennent du contrôle de 17 h 57. Ils n’ont pas été reconfirmés pendant ce passage. Les deux onglets de la console indiquaient une connexion requise. Leur ouverture a expiré. Aucune ressource, sauvegarde ni version en service n’a pu être attestée dans le panneau.
+
+### Vérification de la cible et retour arrière
+
+1. Dans la console autorisée, relever séparément pour chaque hôte la ressource, la source, la dernière image fonctionnelle et la règle de routage. Vérifier si le miroir partagé `static-sites` détient encore ces noms. Sauvegarder les règles et le contenu existants. Ne pas remplacer le miroir partagé.
+2. En préproduction isolée, utiliser le [Dockerfile du dépôt](../Dockerfile) et transmettre le SHA du code construit dans l’argument de construction `SOURCE_COMMIT`. L’image Node écoute sur le port 3000. Vérifier `/healthz` avant de rattacher les domaines. La révision de fusion temporaire en CI est distincte de celle de la PR.
+3. Garder la base de test et la base opérationnelle séparées. Le [guide PostgreSQL](DB_ROLLOUT.md) précise les migrations, le rôle limité et le locataire. Pour les essais, utiliser des services simulés ou des comptes de test sans débit, sans courriel, sans SMS, sans impression ni livreur réel. Vérifier le refus des paniers hors carte, une reprise après redémarrage et la seconde présentation du même webhook signé.
+4. Pour la production, configurer `PUBLIC_SITE_URL=https://viennoise.ca`. Une navigation HTML sur www doit garder le chemin et les paramètres en basculant sur ce domaine avant la création du témoin de commande. Les contrôles de santé et les notifications des fournisseurs ne sont pas redirigés. La vérification du conteneur porte sur les deux hôtes simulés, y compris cette redirection.
+5. Après résolution des décisions marchandes et autorisation de bascule, transférer uniquement les deux hôtes. Exécuter `node scripts/verify-viennoise.mjs --live "$SHA_DEPLOYE"`. Vérifier aussi les deux langues, la continuité panier et reçu sur mobile et ordinateur et l’absence de contenu d’une autre marque. Si un contrôle échoue, rétablir les deux règles précédentes et revérifier chaque domaine.
+
 ## Contrôle du 10 décembre 2026 à 17 h 57 HNE
 
 Les deux accueils HTTPS renvoient la même page ON2GO de 1 952 octets, avec `noindex, follow`. SHA-256 du HTML `8b19c3450b5d7e6097748f670348d44cafd6b30f2e746c2b98f40c1bc7326b3b`. Les routes /menu, /order, /checkout, /contact, /robots.txt, /sitemap.xml et /healthz sont en 404. Le sous-domaine www a également répondu 404 à /healthz. ON2GO a donné 503 puis 200 sur deux nouvelles lectures. La console Coolify a expiré. Aucune ressource active propre à Viennoise n’a été confirmée.

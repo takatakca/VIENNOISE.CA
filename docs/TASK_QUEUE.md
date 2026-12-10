@@ -15,6 +15,12 @@ Mise à jour : 10 décembre 2026. Périmètre : takatakca/VIENNOISE.CA uniquemen
 9. Confirmer les heures et la disponibilité Uber Eats NDG dans le compte marchand.
 10. Si Interac est voulu, fournir les informations du créancier vérifiées et terminer l’intégration BMO par voie sécurisée. Le code n’utilise plus de nom PPP par défaut.
 
+### Points à confirmer pour Gâteaux Montréal le 10 décembre
+
+- **Livraison sur le site** — [La configuration](../src/config/delivery.ts) applique 5 $ à douze secteurs postaux de NDG, selon une décision prise pour PPP. Obtenir la confirmation de la zone, des frais et du canal de prix propres à Viennoise avant toute activation réelle. Aucun changement de tarif dans cette reprise.
+- **Heures des cuisines** — [ON2GO](https://on2go.ca/restaurants/gateaux-montreal/) indique 16 h à 3 h à NDG et 9 h à 21 h à Saint-Léonard. Les fiches Uber affichent [16 h 30 à 3 h 15 à NDG](https://www.ubereats.com/ca-fr/store/gateaux-montreal-ndg/wg1V8WYaVtax2715JCO3dw) et [11 h à 23 h à Saint-Léonard](https://www.ubereats.com/ca-fr/store/gateaux-montreal-saint-leonard/1OAMUJcfXrSvotSCMfmKSA). Vérifier séparément les horaires publics, les horaires de livraison et le routage de chaque caisse.
+- **Prix du Gâteau Oréo** — Les dix prix de pointes de la PR concordent avec le maître v3. Neuf concordent avec ON2GO. L’article `9PZ89C9Y5VJA0` vaut 7,99 $ au comptoir dans le maître et dans la PR. Le prix du [fichier de référence de Food Hub](https://github.com/takatakca/foodhubca/blob/62508bb3a0d2a5d044a52cc61652af6068daae5a/data/public/directory-seed.json) et de la vitrine ON2GO est de 8,00 $. Contrôler la source active de l’annuaire et la correspondance avec O’Crêpe avant toute correction partagée. Le prix de plateforme indiqué pour ce gâteau est de 9,60 $. Le cheesecake Oreo est un autre article.
+
 ## Accès et déploiement
 
 11. Vérifier dans Coolify le miroir partagé static-sites, les hôtes exacts et la cible Nitro dédiée de préproduction. Vérifier runtime Node, DNS, SSL, document root, variables et rollback. Aucun secret ne doit être partagé dans le chat ou commité.

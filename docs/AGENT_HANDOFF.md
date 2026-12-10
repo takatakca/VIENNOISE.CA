@@ -1,5 +1,17 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## Gâteaux Montréal · 10 décembre 2026 à 18 h 47 HNE
+
+**Production en attente. Avis « TERMINÉ — Gâteaux Montréal » NON ENVOYÉ.** Viennoise et Gâteaux Montréal partagent [la PR nº 1](https://github.com/takatakca/VIENNOISE.CA/pull/1). Relire le [ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) avant de reprendre. Les deux correctifs conservent les changements du commit 75e7d8a2.
+
+- [d69e94b8](https://github.com/takatakca/VIENNOISE.CA/commit/d69e94b8896f15c9d6d1a5ad8fd1431e8787a5bd) limite le panier web aux dix desserts autorisés. Les contrôles couvrent la restauration, l’ajout, la reprise d’une commande et la validation serveur. Un panier mixte contenant un autre article est refusé. L’application mobile conserve sa validation multimarque.
+- [3b80c861](https://github.com/takatakca/VIENNOISE.CA/commit/3b80c8619e4394ed101db07edfcb233eabcd25c7) vérifie le domaine des retours avant l’ouverture de la caisse et conserve le même hôte pour le panier et les reçus. L’application refuse un locataire PostgreSQL étranger, même si le groupe de connexions existe déjà.
+- [CI du code](https://github.com/takatakca/VIENNOISE.CA/actions/runs/48674974626) réussie sur les trois tâches. 333 tests applicatifs, 18 tests PostgreSQL et 5 tests des migrations réussis. Le lint conserve 20 avertissements et aucune erreur. Le serveur Nitro et le conteneur isolé ont servi la révision de fusion temporaire `29cff71f4fac137a86b4832a9a9f9e4483b9326b` sur deux hôtes simulés, avec sept routes et le contrôle de santé pour chacun. Service Clover simulé. Aucun paiement ni commande réelle.
+- Les deux accueils publics restent en attente et les deux contrôles de santé répondent 404. Vérifier dans Coolify la ressource qui détient chaque hôte et son image de retour, puis préparer la cible isolée selon [le guide de déploiement](DEPLOYMENT.md).
+- Voir [les décisions à obtenir](TASK_QUEUE.md) sur la livraison, les heures et le Gâteau Oréo. Faire confirmer le comptoir 6280/6284, le routage de Saint-Léonard et le supplément des quatre cheesecakes. Les deux entiers en écart restent protégés dans la boutique.
+
+---
+
 ## 10 décembre 2026 · 17 h 57 HNE · Viennoise et Gâteaux Montréal
 
 **Production en attente. Avis « TERMINÉ — Viennoise » NON ENVOYÉ.** Le même projet couvre ces deux noms. Poursuivre la [PR nº 1](https://github.com/takatakca/VIENNOISE.CA/pull/1) en brouillon. La [dernière note du ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) donne le SHA final avec les résultats de CI. Les entrées plus anciennes ci-dessous décrivent des états historiques.
