@@ -1,3 +1,4 @@
+2026-12-09 | Taktak (Claude) | taktak/clone-pppmtl-site → PR #1 brouillon | notes poussées (voir SHA du commit) | Reprise : relu GitHub/Drive, CI verte sur 2500407, liste des blocages docs/BLOCAGES-MATT.md | Matt : logo, [OFFRE], fidélité, prix v3, Clover, déploiement, adresse, BMO, « Même cuisine »
 2026-12-06 | Taktak (Claude) | taktak/clone-pppmtl-site → PR #1 brouillon | code poussé SHA 04251dc | Étape 2 : /menu /order /contact /checkout adaptés, correctif liens Uber/DoorDash, FAQ, analyse concurrent | /offers /rewards (offre de Matt), logo, prix v3, déploiement, vérif en ligne ; Drive à reconnecter
 2026-12-06 | Taktak (Claude) | taktak/clone-pppmtl-site → PR brouillon | PR #1 brouillon, SHA 70454d5, tests non-PostgreSQL verts |  Clone de pppmtl.com pour Viennoise : base copiée, marque par défaut, heures, garde des pages PPP | adapter /menu, /order, /contact, /offers, /rewards (voir docs/CLONE-PPP.md)
 

@@ -1,5 +1,11 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## 2026-12-09 soir — reprise (Taktak / Claude)
+
+- État relu : PR #1 brouillon, tête de branche 2500407 (autre agent : formatage Prettier, retrait du workflow mobile); CI verte sur cette tête (run 48412896852). Local : tsc 0, vitest 295 verts / 14 ignorés. main inchangé (9bae5c4).
+- Liste exacte des blocages et des décisions de Matt : [`docs/BLOCAGES-MATT.md`](BLOCAGES-MATT.md). Statut : NON FINALISÉ; rien déployé.
+- Google Drive : écriture OK, lecture/recherche renvoie zéro résultat depuis ce shell : logo Drive non récupérable.
+
 ## 2026-12-06 soir — étape 2 : pages adaptées + analyse du concurrent (même branche, PR #1 brouillon)
 
 - Fait et vérifié en local (build + serveur avec l'hôte viennoise.ca, tsc 0, vitest 295 verts / 14 ignorés) : /menu, /order, /contact, /checkout au nom de la marque; correctif des liens Uber/DoorDash qui pointaient vers PPP; FAQ + schema FAQPage; analyse du concurrent Mlles Gâteaux : [`docs/COMPETITOR-MLLES-GATEAUX.md`](COMPETITOR-MLLES-GATEAUX.md).
