@@ -21,27 +21,46 @@ import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { trackExternalOrder, trackProviderSelected } from "@/lib/analytics";
 import { orderingChannels } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
 import { listMyOrders, type OrderView } from "@/lib/orders/orders.functions";
 
 export const Route = createFileRoute("/track")({
-  head: () => ({
-    meta: [
-      { title: "Track your order | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Find out where to track a PPP Pizzeria order — PPP Direct, phone orders, Uber Eats, DoorDash or Skip the Dishes.",
-      },
-      { property: "og:title", content: "Track your PPP order" },
-      {
-        property: "og:description",
-        content: "Pick the way you ordered to find the right place to check its status.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/track") }],
-  }),
+  head: () => {
+    const brand = currentBrand();
+    if (brand.id !== "ppp") {
+      const title = `Suivre ma commande | ${brand.name}`;
+      const description = `Où suivre une commande ${brand.name} : commande directe, téléphone, Uber Eats ou DoorDash.`;
+      return {
+        meta: [
+          { title },
+          { name: "description", content: description },
+          { property: "og:title", content: title },
+          { property: "og:description", content: description },
+          { property: "og:type", content: "website" },
+          { name: "robots", content: "noindex" },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/track") }],
+      };
+    }
+    return {
+      meta: [
+        { title: "Track your order | PPP Pizzeria Montréal" },
+        {
+          name: "description",
+          content:
+            "Find out where to track a PPP Pizzeria order — PPP Direct, phone orders, Uber Eats, DoorDash or Skip the Dishes.",
+        },
+        { property: "og:title", content: "Track your PPP order" },
+        {
+          property: "og:description",
+          content: "Pick the way you ordered to find the right place to check its status.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/track") }],
+    };
+  },
   component: TrackPage,
 });
 

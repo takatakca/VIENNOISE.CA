@@ -1201,11 +1201,11 @@ export const BRANDS: Brand[] = [
     about: {
       fr: [
         "Chaque gâteau se commande à la pointe ou entier, pour un anniversaire, un souper en famille ou une petite gâterie. Ajoutez un coulis ou des garnitures.",
-        "Nos favoris : le Ferrero Rocher, le red velvet et le gâteau aux carottes. Côté cheesecake : pistache et amaretto.",
+        "Au menu : le Ferrero Rocher, le red velvet et le gâteau aux carottes. Côté cheesecake : pistache et amaretto.",
       ],
       en: [
         "Every cake comes by the slice or whole, for a birthday, a family dinner or a small treat. Add a sauce or toppings.",
-        "Our favourites: Ferrero Rocher, red velvet and carrot cake. For cheesecake: pistachio and amaretto.",
+        "On the menu: Ferrero Rocher, red velvet and carrot cake. For cheesecake: pistachio and amaretto.",
       ],
     },
     menu: [
@@ -1243,9 +1243,9 @@ export const BRANDS: Brand[] = [
         {
           platform: "ubereats",
           uuid: "d4e00c50-971f-5eb4-afa2-d48231f98a48",
-          slug: "gateaux-montreal-hochelaga",
+          slug: "gateaux-montreal-saint-leonard",
           live: true,
-          note: "Uber store named Gâteaux Montreal (Hochelaga), paused",
+          note: "Uber page checked 2026-12-10: Gâteaux Montreal (Saint-Léonard), 5839 Rue Jean-Talon E, 11 h–23 h; delivery shown unavailable at that time",
         },
         {
           platform: "doordash",
