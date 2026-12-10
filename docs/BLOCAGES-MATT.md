@@ -22,6 +22,12 @@ Signé Taktak (Claude), 2026-12-09. Statut du projet : **NON FINALISÉ**. Rien n
 | 9 | BMO_CREDITOR_NAME | Nom du créancier de la Viennoise (ne pas réutiliser « PPP Pizzeria ») | `.env.example` contient encore « PPP Pizzeria » |
 | 10 | Section « Même cuisine » | Garder ou retirer l'affichage de PPP Pizzeria et des autres marques sur la page d'accueil | Actuellement affichée |
 
+## Vérification en direct du 2026-12-10
+- viennoise.ca : page provisoire « Notre nouveau site arrive bientôt », robots noindex, sans téléphone, adresse ni heures; deux liens « Voir le menu et commander » pointent vers https://on2go.ca/restaurants/gateaux-montreal/ (pas vers l'URL Clover 6280). HTTP 200. Le site de la PR n'est pas déployé.
+- PR #1 : ouverte, brouillon, tête 629b6c6, CI verte, aucun nouveau commentaire de Matt. main inchangé.
+- Concurrent : voir `docs/COMPETITOR-MLLES-GATEAUX.md` (prix et commande lus sur 3 pages).
+- Nouvelle question pour Matt (11) : quelle URL de commande officielle la Viennoise doit-elle utiliser — on2go.ca/restaurants/gateaux-montreal/ (actuelle sur le site provisoire) ou clover.com/online-ordering/6280 ?
+
 ## Aussi en attente (non demandé pour terminer ce lot)
 - Photos Canva : certification par article (dossier FAFkElWOIpo; huit gâteaux repérés; le site utilise les photos du snapshot Clover). Images plaines pour DoorDash.
 - Gâteau sur mesure (délai, acompte), allergènes et options, avis clients réels avec permission, galerie, offre B2B.
