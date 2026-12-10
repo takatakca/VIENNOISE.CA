@@ -15,6 +15,7 @@
 import { randomUUID } from "node:crypto";
 import { restaurantLocations } from "@/config/locations";
 import { mappingForLocation } from "@/config/integration-locations";
+import { webCartItem } from "@/lib/brand/web-cart";
 import { menuRepository } from "@/lib/menu-repository";
 import { checkSelections, chosenOptions } from "@/lib/modifiers";
 import type { IntegrationProviderId } from "@/lib/integration/core/contracts";
@@ -259,6 +260,15 @@ export function validateOrder(request: CheckoutRequest): ValidationReport {
     }
   }
   return { valid: errors.length === 0, errors };
+}
+
+/** Web checkout is scoped to the deployed storefront. MontrealHub keeps the shared validator. */
+export function validateWebOrder(request: CheckoutRequest): ValidationReport {
+  const report = validateOrder(request);
+  if (report.valid && request.lines.some((line) => !webCartItem(line.itemId))) {
+    return { valid: false, errors: [orderError("menu_changed")] };
+  }
+  return report;
 }
 
 /** 2 — CREATE. An internal order exists before any provider is contacted. */

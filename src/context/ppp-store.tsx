@@ -22,7 +22,7 @@ import {
 } from "@/lib/cart";
 
 import { keepKnownSelections } from "@/lib/modifiers";
-import { menuRepository } from "@/lib/menu-repository";
+import { webCartItem } from "@/lib/brand/web-cart";
 import { isLang } from "@/i18n/types";
 import { translate, type TranslationKey } from "@/i18n";
 
@@ -171,7 +171,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
           const savedCart = stored.cart;
           const recovery = reconcileSavedCart(
             savedCart,
-            menuRepository.getItem,
+            webCartItem,
             stored.locationId ?? defaults.locationId,
           );
           stored.cart = recovery.lines;
@@ -238,7 +238,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
       },
       clearRecentSearches: () => persist({ ...state, recentSearches: [] }),
       addToCart: (itemId, quantity, instructions, selections) => {
-        const item = menuRepository.getItem(itemId);
+        const item = webCartItem(itemId);
         if (!item || !canAddCartLine(item, quantity, selections ?? {}, state.locationId)) return;
         track("cart_item_added", { itemId, quantity });
         persist({
@@ -311,7 +311,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         const added: string[] = [];
         const cart = [...state.cart];
         for (const line of lines) {
-          const item = menuRepository.getItem(line.itemId);
+          const item = webCartItem(line.itemId);
           if (!item) continue;
           const selections = keepKnownSelections(item.modifierGroups ?? [], line.selections ?? {});
           if (!canAddCartLine(item, line.quantity, selections, state.locationId)) continue;

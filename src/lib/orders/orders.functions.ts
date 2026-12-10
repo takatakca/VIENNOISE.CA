@@ -136,8 +136,8 @@ export function toView(order: InternalOrder): OrderView {
 export const checkOrder = createServerFn({ method: "POST" })
   .inputValidator((input: PlaceOrderInput) => input)
   .handler(async ({ data }): Promise<{ valid: boolean; errors: OrderError[] }> => {
-    const { validateOrder } = await import("./order-service");
-    return validateOrder(data);
+    const { validateWebOrder } = await import("./order-service");
+    return validateWebOrder(data);
   });
 
 /** Validate -> create internal order -> submit to the provider. */
@@ -151,10 +151,10 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (!orderAccessConfigured()) {
       return { ok: false, order: null, error: orderError("provider_unavailable") };
     }
-    const { createOrder, submitOrder, validateOrder } = await import("./order-service");
+    const { createOrder, submitOrder, validateWebOrder } = await import("./order-service");
     // Check the full untrusted JSON shape before passing customer properties
     // to the guest identity sanitizer (or attempting an order write).
-    const validation = validateOrder(data);
+    const validation = validateWebOrder(data);
     if (!validation.valid) {
       return { ok: false, order: null, error: validation.errors[0] ?? orderError("menu_changed") };
     }
