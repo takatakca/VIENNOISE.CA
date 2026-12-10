@@ -1,5 +1,26 @@
 # VIENNOISE — ce qui est bloqué et ce que Matt doit fournir ou décider
 
+## Rectification et état vérifié — 10 décembre 2026
+
+Les informations historiques ci-dessous sont conservées, mais les éléments de cette section les remplacent :
+
+- **Logo : RÉSOLU.** Le fichier officiel est intégré à public/brand/la-viennoise.png; les empreintes sont dans VIENNOISE-VISUELS-PRIX.md.
+- **Dix visuels : RÉSOLU pour les dix produits actuels.** Huit gâteaux et deux cheesecakes sont associés aux références Clover et intégrés. Cela n’autorise pas l’ajout des sept autres lignes du maître.
+- **BMO : corrigé côté code.** .env.example laisse BMO_CREDITOR_NAME vide et config.server.ts exige un nom explicite. Aucun nom PPP par défaut. Configurer seulement si Matt veut activer Interac et confirme les informations par voie sécurisée.
+- **CI : RÉSOLU pour la branche courante.** Run #16, ID 48660025272, SHA c435f55a5325f0bd5944a6d5ad05ad2617d327af : SUCCESS sur qualité/build/lint/tests et PostgreSQL/isolation. PR #1 demeure draft et non fusionnée.
+- **Production : BLOQUÉE.** Le domaine affiche encore une page d’attente; la version de la PR n’est pas servie.
+- **Clover/adresse : décision Matt/opérateur.** La marque indique 6280 avenue Somerled; la vitrine publique affiche 6284. Confirmer le bon point de vente et l’URL officielle.
+- **Cheesecakes entiers : décision Matt/opérateur.** Amaretto et Pistache affichent 66,58 $ au calcul Clover contre 60,00 $ au maître v3. Aucun prix modifié.
+- **Sélection et règles de prix : décision Matt.** Le maître v3 contient 17 lignes Desserts, la carte en publie dix. Confirmer les ajouts, les portions et les règles de prix par canal.
+- **Offre et fidélité : décision Matt.** Texte et dates d’offre non fournis; existence et règles du programme non confirmées. /offers et /rewards restent protégés.
+- **Adresse et marques sœurs : décision Matt.** Confirmer l’adresse publique, les cuisines à afficher et la section « Même cuisine ».
+- **Plateformes : décision Matt/opérateur.** Les heures et la disponibilité Uber Eats NDG sont incohérentes; les comptes Uber, DoorDash et Skip ne sont pas modifiés depuis ce dépôt.
+- **Hébergement : accès Matt requis.** Cible cPanel/staging, accès autorisé, runtime, sauvegarde, rollback et état SSL restent à établir. Aucune cible Coolify de production Viennoise n’est confirmée.
+
+Aucune fusion ni mise en ligne n’a été effectuée. Ce relevé ne constitue pas une approbation de lancement.
+
+---
+
 Signé Taktak (Claude), 2026-12-09. Statut du projet : **NON FINALISÉ**. Rien n'est déployé; viennoise.ca affiche encore « Notre nouveau site arrive bientôt ».
 
 ## Fait et vérifié (PR #1 brouillon, branche `taktak/clone-pppmtl-site`)

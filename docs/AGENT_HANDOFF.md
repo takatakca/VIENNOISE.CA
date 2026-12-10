@@ -1,5 +1,27 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## 10 décembre 2026 — finalisation Matt, 17 h 03 HNE
+
+**État : NON FINALISÉ / NON LIVE.** Dépôt exact : takatakca/VIENNOISE.CA. PR #1 demeure ouverte et en brouillon. Branche applicative : taktak/clone-pppmtl-site. SHA de code vérifié pendant cette relève : c435f55a5325f0bd5944a6d5ad05ad2617d327af. CI #16, run 48660025272 sur ce SHA : SUCCESS; les deux tâches (qualité, build, lint, tests et PostgreSQL/isolation) sont terminées avec succès. La branche principale main reste distincte du code applicatif de la PR.
+
+**Production constatée.** Le site public https://viennoise.ca/ affiche encore « Notre nouveau site arrive bientôt » et propose un lien vers ON2GO. Le domaine ne sert donc pas le code de la PR. Le relevé de routes du 10 décembre consigné ci-dessous rapporte 404 pour /menu, /order, /contact, /healthz, /sitemap.xml et /robots.txt. Aucun SHA de production correspondant à la PR n’est prouvé.
+
+**Application dans la PR.** Le logo officiel se trouve dans public/brand/la-viennoise.png. Dix produits (huit gâteaux, deux cheesecakes) et leurs visuels sont rapprochés dans VIENNOISE-VISUELS-PRIX.md. Recherche limitée au catalogue Viennoise; fiche, format, panier, ramassage/caisse, contact, navigation et données structurées sont adaptés. Le parcours local et les contrôles d’accessibilité sont décrits dans ce dossier. 299 tests ont réussi en local; 14 tests PostgreSQL sont ignorés localement et couverts par la tâche PostgreSQL dédiée en CI. Ces résultats ne certifient pas la production.
+
+**Blocages marchands.** La fiche de marque indique 6280 avenue Somerled; la vitrine Clover On2GO affiche 6284. Les deux cheesecakes entiers affichent 66,58 $ sur Clover (8,25 $ + 58,33 $ de supplément) contre 60,00 $ au catalogue maître v3. Aucun prix, lien externe ou compte marchand n’a été modifié. Le CTA de marque reste sur le choix des produits du site, sans envoyer le client vers le comptoir non confirmé.
+
+**Autres décisions non résolues.** Le maître v3 compte 17 entrées Desserts contre dix produits actuellement choisis. Les multiplicateurs de prix par canal et les règles DUO/TRIO/COMBO restent à confirmer. L’offre et le programme fidélité ne sont pas documentés; /offers et /rewards restent protégés. L’adresse commerciale publique, le nombre de cuisines à afficher et la section « Même cuisine » restent à arbitrer. Les heures et la disponibilité Uber Eats NDG sont incohérentes; la correction doit se faire dans le compte marchand. Le nom du créancier BMO est maintenant obligatoire et aucun défaut PPP n’est utilisé; ne pas activer Interac avant configuration propre à la marque.
+
+**Hébergement.** Les notes historiques citent Mochahost/cPanel, mais l’accès autorisé cPanel/2FA, la préproduction et le certificat SSL détaillé ne sont pas confirmés. Aucune application Coolify de production propre à Viennoise n’est prouvée. Ne pas fusionner, pousser vers main, changer le DNS ou activer un déploiement avant la cible exacte, l’accès autorisé, la sauvegarde, le rollback et le feu vert Matt.
+
+**Concurrent.** Le benchmark Mlles Gâteaux a été relu le 10 décembre; voir COMPETITOR-MLLES-GATEAUX.md. Sa boutique et ses délais sont des éléments de comparaison uniquement, pas des promesses de Viennoise.
+
+Aucun achat, paiement, commande réelle, compte externe modifié, secret consulté, courriel envoyé ou déploiement effectué. Le courriel « TERMINÉ — VIENNOISE.CA » doit rester un brouillon et attendre un feu vert distinct de Matt.
+
+Documents canoniques propres à Viennoise ajoutés : PROJECT_STATUS.md, TASK_QUEUE.md, DEPLOYMENT.md et DECISIONS.md. WORKLOG.md est le journal des agents. Les copies sous docs/source-pppmtl/ restent une référence héritée de PPP, pas le statut de production de Viennoise.
+
+---
+
 ## 10 décembre 2026 — Gâteaux Montréal / Viennoise — mandat de 16 h 53 HNE
 
 NON FINALISÉ. La PR nº 1 réunit le logo et les dix visuels de f87ed36 et les corrections du parcours client de 416b7085abaff391abceb1d655cc7223296305fb. Les deux tâches de la CI 48659124221 ont réussi, y compris l’isolation PostgreSQL. La production sert encore la page d’attente avec noindex. L’accueil a répondu 200 et les routes /menu, /order, /contact, /healthz, /sitemap.xml et /robots.txt ont répondu 404.

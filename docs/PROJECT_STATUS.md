@@ -1,0 +1,37 @@
+# VIENNOISE.CA — Project status
+
+Dernière réconciliation : 10 décembre 2026. Mandat Matt reçu à 17 h 03 HNE.
+
+## État
+
+**NON FINALISÉ — NON LIVE.** Ne pas annoncer 100 %.
+
+Dépôt : takatakca/VIENNOISE.CA. PR #1 ouverte et en brouillon sur taktak/clone-pppmtl-site. SHA de code vérifié : c435f55a5325f0bd5944a6d5ad05ad2617d327af. La branche main reste distincte du code applicatif de la PR.
+
+CI la plus récente : run #16, ID 48660025272, sur le SHA ci-dessus, SUCCESS. Les deux tâches sont terminées : qualité, build, TypeScript, lint, tests, PostgreSQL et isolation des tenants. Le relevé local indique 299 tests réussis et 14 tests PostgreSQL ignorés localement, couverts par le job PostgreSQL séparé.
+
+## Implémenté dans la PR
+
+- Identité Gâteau Montréal / La Viennoise et logo officiel dans public/brand/la-viennoise.png.
+- Dix produits sélectionnés : huit gâteaux et deux cheesecakes, avec visuels rapprochés; voir VIENNOISE-VISUELS-PRIX.md.
+- Recherche limitée au catalogue Viennoise, fiche, formats, panier, ramassage/caisse, contact, navigation et données structurées adaptés.
+- Parcours local et contrôles d’accessibilité décrits dans AGENT_HANDOFF.md; ce n’est pas une validation de production.
+- /offers et /rewards protégés faute d’offre officielle et de règles de fidélité confirmées.
+- BMO_CREDITOR_NAME exige une valeur explicite; aucun défaut PPP.
+
+## Production
+
+La page publique https://viennoise.ca/ affiche encore « Notre nouveau site arrive bientôt » et un lien ON2GO. L’application de la PR n’est pas vérifiée comme servie par le domaine. Le dernier relevé technique du 10 décembre rapporte 404 pour /menu, /order, /contact, /healthz, /sitemap.xml et /robots.txt. Le succès CI n’est pas une preuve de déploiement.
+
+## Décisions marchandes ouvertes
+
+- Le bloc de marque indique 6280 avenue Somerled; la vitrine Clover publique affiche 6284. Le point de vente et l’URL de commande officiels restent à confirmer.
+- Les deux cheesecakes entiers calculent 66,58 $ sur Clover contre 60,00 $ au maître v3; aucun tarif modifié.
+- Le maître v3 contient 17 lignes Desserts, contre dix produits publiés. Ne pas ajouter d’articles sans sélection.
+- Multiplicateurs de prix par canal, DUO/TRIO/COMBO, offre officielle, fidélité, adresse publique, liste des cuisines, affichage « Même cuisine » et heures/disponibilité Uber Eats NDG restent à confirmer.
+
+## Hébergement
+
+Les notes historiques citent Mochahost/cPanel. L’accès cPanel/2FA, la cible de préproduction, le runtime Node, les sauvegardes, le rollback et la vérification détaillée SSL ne sont pas établis. Aucune application Coolify de production propre à Viennoise n’est confirmée.
+
+Voir TASK_QUEUE.md, DECISIONS.md, DEPLOYMENT.md, BLOCAGES-MATT.md, LAUNCH-CHECKLIST.md et AGENT_HANDOFF.md. Les copies docs/source-pppmtl/ sont des références héritées de PPP, pas le statut Viennoise.

@@ -1,5 +1,36 @@
 # VIENNOISE — liste de lancement (mise à jour 2026-12-10)
 
+## Mise à jour du relevé — 10 décembre 2026
+
+**Statut : NON FINALISÉ / NON LIVE.**
+
+### Contrôles achevés sur la branche PR
+- Logo officiel intégré à public/brand/la-viennoise.png; les dix références actuellement publiées ont leurs visuels correspondants.
+- Recherche, panier, ramassage, navigation et métadonnées de la marque corrigés dans la PR.
+- Parcours local et contrôles d’accessibilité consignés dans AGENT_HANDOFF.md; tests PostgreSQL couverts séparément en CI.
+- GitHub Actions #16, run 48660025272 sur SHA c435f55a5325f0bd5944a6d5ad05ad2617d327af : SUCCESS pour qualité/build/lint/tests et PostgreSQL/isolation.
+- Le domaine https://viennoise.ca/ sert encore « Notre nouveau site arrive bientôt » et un lien ON2GO. Les dernières vérifications de routes consignées rapportent 404. Aucune preuve du SHA de la PR en production.
+
+### Blocages de lancement
+1. Rapprocher l’adresse de comptoir 6280 de la marque et 6284 affichée par Clover; confirmer la fiche et l’URL officielles.
+2. Arbitrer 66,58 $ Clover contre 60,00 $ maître v3 pour chacun des deux cheesecakes entiers.
+3. Sélectionner les ajouts parmi les 17 lignes Desserts du maître; la carte actuelle n’en publie que dix.
+4. Confirmer les règles de prix par canal et les promotions DUO/TRIO/COMBO.
+5. Obtenir l’offre officielle et ses dates; confirmer oui/non les règles de fidélité.
+6. Confirmer l’adresse commerciale, les cuisines à afficher et la section « Même cuisine ».
+7. Confirmer/corriger dans le compte marchand les heures et la disponibilité Uber Eats NDG.
+8. Obtenir la cible de préproduction et l’accès autorisé à l’hébergement, vérifier runtime, SSL, sauvegarde et rollback.
+
+### Résolu depuis les anciens relevés
+- Logo officiel intégré.
+- Dix visuels des produits courants intégrés.
+- Défaut PPP du nom de créancier BMO retiré; configuration explicite requise.
+- CI de la tête courante verte au run #16.
+
+**Ne pas annoncer 100 %** tant que les décisions marchandes, la cible d’hébergement, le déploiement réversible et la preuve live avec routes et commande sans débit réel ne sont pas établis.
+
+---
+
 Signé Taktak (Claude). Statut : **NON FINALISÉ**. Rien n'est déployé, rien n'est fusionné, aucun achat. Le déploiement et la fusion attendent le « oui » de Matt.
 
 ## Relevé du 10 décembre 2026 en fin d’après-midi
