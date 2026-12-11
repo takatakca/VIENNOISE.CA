@@ -25,3 +25,15 @@
 - Vérification finale CI du SHA après les derniers correctifs : EN ATTENTE d'un nouveau run; le dernier run observé sur la composition précédente avait encore 7 erreurs Prettier, maintenant corrigées, mais cette correction n'est pas encore certifiée.
 - Avertissements ESLint restants (21) : `react-refresh/only-export-components`, non bloquants; ne pas les supprimer mécaniquement sans refactor séparé.
 - Toujours NON FINALISÉ : hébergement Mochahost/cPanel/SSL, catalogue Clover v3 complet, certification Canva, tests panier/PostgreSQL intégrés, réconciliation Uber Eats/DoorDash/Skip, déploiement et certification LIVE. Aucun merge, aucun déploiement, aucune commande/paiement réel, aucun courriel externe.
+
+
+## 2026-12-11 — Recontrôle live du domaine et mise à jour des notes (GPT-6)
+
+- Site public revérifié : `viennoise.ca` affiche encore « Notre nouveau site arrive bientôt » et renvoie vers ON2GO; aucune preuve de déploiement de la vitrine de la PR.
+- ON2GO (instantané daté du 10 décembre) : 6280 Somerled, NDG, 16 h–3 h; 5839 Jean-Talon E, Saint-Léonard, 9 h–21 h; huit gâteaux et deux cheesecakes publiés.
+- Pages Uber Eats lues le 11 décembre : NDG 16 h 30–3 h 15 et Saint-Léonard 11 h–23 h; les deux rendus affichent « livraison non disponible » avant saisie d'adresse. Les deux catalogues comprennent aussi des plats de restauration générale. À confirmer avec l'opérateur, sans modifier les comptes.
+- Clover `/online-ordering/6280` exige JavaScript; pas de panier ou commande soumis.
+- État GitHub relu : PR #1 toujours ouverte/brouillon, HEAD `e7c0e2d6`, CI 48726561980 SUCCESS; main toujours sur `9bae5c4c`. Aucun merge ni déploiement.
+- Note détaillée : `docs/agent-notes/2026-12-11-public-live-recheck.md`.
+- Google Drive : connecteur vérifié `DISABLED_BY_ADMIN`, installation indisponible; aucun accès ni changement de permission possible dans cette session.
+- Aucun courriel, achat, commande, paiement, fusion, déploiement, permission externe ou reset effectué. Statut **NON FINALISÉ / NON LIVE**.
