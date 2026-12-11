@@ -18,6 +18,9 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { CallbackSheet } from "@/components/support/callback-sheet";
 import { OrderTimeline } from "@/components/order/order-timeline";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { useBrand, useOrderingChannels } from "@/context/brand";
+import { brandPhone } from "@/config/brands";
+import { trackDescription } from "@/lib/brand/track";
 import { trackExternalOrder, trackProviderSelected } from "@/lib/analytics";
 import { orderingChannels } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
@@ -29,7 +32,7 @@ export const Route = createFileRoute("/track")({
     const brand = currentBrand();
     if (brand.id !== "ppp") {
       const title = `Suivre ma commande | ${brand.name}`;
-      const description = `Où suivre une commande ${brand.name} : commande directe, téléphone, Uber Eats ou DoorDash.`;
+      const description = trackDescription(brand);
       return {
         meta: [
           { title },
@@ -98,6 +101,12 @@ const marketplaceMeta: Record<
 function TrackPage() {
   const { t, lang } = usePPP();
   const location = useSelectedRestaurantLocation();
+  const brand = useBrand();
+  const isPpp = brand.id === "ppp";
+  const brandName = isPpp ? "PPP" : brand.name;
+  const brandTel = brandPhone(brand);
+  // PPP keeps its three marketplaces; another brand only shows the apps where it really has a live store page.
+  const liveApps = new Set(useOrderingChannels(lang).map((c) => c.id));
   const [provider, setProvider] = useState<Provider>(null);
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -169,35 +178,51 @@ function TrackPage() {
           <p className="mb-3 text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
             {t("How did you order?", "Comment avez-vous commandé?")}
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div
+            className={`grid grid-cols-2 gap-2 ${isPpp || liveApps.size >= 3 ? "sm:grid-cols-5" : "sm:grid-cols-3"}`}
+          >
             {(
               [
-                { key: "ppp_direct", en: "PPP Direct", fr: "PPP Direct" },
+                {
+                  key: "ppp_direct",
+                  en: isPpp ? "PPP Direct" : "Direct order",
+                  fr: isPpp ? "PPP Direct" : "Commande directe",
+                },
                 { key: "phone", en: "Phone", fr: "Téléphone" },
                 { key: "uber_eats", en: "Uber Eats", fr: "Uber Eats" },
                 { key: "doordash", en: "DoorDash", fr: "DoorDash" },
                 { key: "skip", en: "Skip", fr: "Skip" },
               ] as const
-            ).map((p) => (
-              <button
-                key={p.key}
-                type="button"
-                onClick={() => choose(p.key)}
-                className={`press-tap border px-3 py-3 text-center font-display text-sm uppercase leading-none focus-ppp ${
-                  provider === p.key
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t(p.en, p.fr)}
-              </button>
-            ))}
+            )
+              .filter(
+                (p) =>
+                  p.key === "ppp_direct" ||
+                  p.key === "phone" ||
+                  isPpp ||
+                  liveApps.has(p.key as "uber_eats" | "doordash" | "skip"),
+              )
+              .map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => choose(p.key)}
+                  className={`press-tap border px-3 py-3 text-center font-display text-sm uppercase leading-none focus-ppp ${
+                    provider === p.key
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t(p.en, p.fr)}
+                </button>
+              ))}
           </div>
 
           {provider === "ppp_direct" && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
-                {t("Live PPP Direct tracking", "Suivi PPP Direct en direct")}
+                {isPpp
+                  ? t("Live PPP Direct tracking", "Suivi PPP Direct en direct")
+                  : t("Live direct order tracking", "Suivi de la commande directe en direct")}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
@@ -225,10 +250,15 @@ function TrackPage() {
                 {lookupError && <p className="text-xs text-destructive">{lookupError}</p>}
                 {lookupTried && !lookupError && !foundOrder && (
                   <p className="border border-border bg-card/50 p-3 text-xs text-muted-foreground">
-                    {t(
-                      "We couldn't find a PPP Direct order with those details. Phone and marketplace orders are tracked in the app you used.",
-                      "Nous n'avons pas trouvé de commande PPP Direct avec ces détails. Les commandes téléphoniques et par plateforme se suivent dans l'application utilisée.",
-                    )}
+                    {isPpp
+                      ? t(
+                          "We couldn't find a PPP Direct order with those details. Phone and marketplace orders are tracked in the app you used.",
+                          "Nous n'avons pas trouvé de commande PPP Direct avec ces détails. Les commandes téléphoniques et par plateforme se suivent dans l'application utilisée.",
+                        )
+                      : t(
+                          "We couldn't find a direct order with those details. Check the phone number and the code on your receipt, or call us. Orders placed in a delivery app are tracked in that app.",
+                          "Nous n'avons pas trouvé de commande directe avec ces détails. Vérifiez le numéro de téléphone et le code de votre reçu, ou appelez-nous. Les commandes passées dans une application de livraison se suivent dans cette application.",
+                        )}
                   </p>
                 )}
                 <button
@@ -267,9 +297,21 @@ function TrackPage() {
                   to="/order"
                   className="press-tap inline-flex items-center border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
                 >
-                  {t("Place a PPP Direct order", "Passer une commande PPP Direct")}
+                  {isPpp
+                    ? t("Place a PPP Direct order", "Passer une commande PPP Direct")
+                    : t("Place a direct order", "Passer une commande directe")}
                 </Link>
-                <CallbackSheet defaultReason="order_issue" />
+                {isPpp ? (
+                  <CallbackSheet defaultReason="order_issue" />
+                ) : (
+                  <a
+                    href={`tel:${brandTel.e164}`}
+                    className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
+                  >
+                    <Phone className="h-4 w-4 text-primary" />
+                    {brandTel.display}
+                  </a>
+                )}
               </div>
             </div>
           )}
@@ -277,56 +319,85 @@ function TrackPage() {
           {provider === "phone" && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
-                {t("Look up a phone order", "Consulter une commande téléphonique")}
+                {isPpp
+                  ? t("Look up a phone order", "Consulter une commande téléphonique")
+                  : t("Phone orders", "Commandes téléphoniques")}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-                {t(
-                  "Phone orders are not stored in PPP online yet. For a real-time answer, please call the location directly.",
-                  "Les commandes téléphoniques ne sont pas encore enregistrées en ligne chez PPP. Pour une réponse en temps réel, veuillez appeler l'établissement directement.",
-                )}
-              </p>
-              <form onSubmit={handleLookup} className="mt-5 grid max-w-md gap-3">
-                <input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  type="tel"
-                  placeholder={t(
-                    "Phone number used for the order",
-                    "Numéro utilisé pour la commande",
-                  )}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                <input
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder={t("Order code", "Code de commande")}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                {lookupError && <p className="text-xs text-destructive">{lookupError}</p>}
-                {lookupTried && !lookupError && !foundOrder && (
-                  <p className="border border-border bg-card/50 p-3 text-xs text-muted-foreground">
-                    {t(
-                      "Thanks — phone order lookup isn't available yet, so we can't show a status here. Please call the location directly for an update.",
-                      "Merci — la consultation des commandes téléphoniques n'est pas encore disponible, nous ne pouvons donc pas afficher d'état ici. Veuillez appeler l'établissement directement pour un suivi.",
+                {isPpp
+                  ? t(
+                      "Phone orders are not stored in PPP online yet. For a real-time answer, please call the location directly.",
+                      "Les commandes téléphoniques ne sont pas encore enregistrées en ligne chez PPP. Pour une réponse en temps réel, veuillez appeler l'établissement directement.",
+                    )
+                  : t(
+                      `Phone orders are not stored online at ${brandName}. For a real-time answer, please call us directly.`,
+                      `Les commandes téléphoniques ne sont pas enregistrées en ligne chez ${brandName}. Pour une réponse en temps réel, appelez-nous directement.`,
                     )}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="press-tap h-10 bg-primary font-display text-sm uppercase leading-none text-primary-foreground focus-ppp"
-                >
-                  {t("Check status", "Vérifier l'état")}
-                </button>
-              </form>
+              </p>
+              {isPpp && (
+                <form onSubmit={handleLookup} className="mt-5 grid max-w-md gap-3">
+                  <input
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    type="tel"
+                    placeholder={t(
+                      "Phone number used for the order",
+                      "Numéro utilisé pour la commande",
+                    )}
+                    className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
+                  />
+                  <input
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder={t("Order code", "Code de commande")}
+                    className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
+                  />
+                  {lookupError && <p className="text-xs text-destructive">{lookupError}</p>}
+                  {lookupTried && !lookupError && !foundOrder && (
+                    <p className="border border-border bg-card/50 p-3 text-xs text-muted-foreground">
+                      {t(
+                        "Thanks — phone order lookup isn't available yet, so we can't show a status here. Please call the location directly for an update.",
+                        "Merci — la consultation des commandes téléphoniques n'est pas encore disponible, nous ne pouvons donc pas afficher d'état ici. Veuillez appeler l'établissement directement pour un suivi.",
+                      )}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    className="press-tap h-10 bg-primary font-display text-sm uppercase leading-none text-primary-foreground focus-ppp"
+                  >
+                    {t("Check status", "Vérifier l'état")}
+                  </button>
+                </form>
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link
-                  to="/phone-order"
-                  className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
-                >
-                  <Phone className="h-4 w-4 text-primary" />
-                  {t("Phone ordering info", "Infos pour commander par téléphone")}
-                </Link>
-                <CallbackSheet defaultReason="order_issue" />
+                {isPpp ? (
+                  <>
+                    <Link
+                      to="/phone-order"
+                      className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
+                    >
+                      <Phone className="h-4 w-4 text-primary" />
+                      {t("Phone ordering info", "Infos pour commander par téléphone")}
+                    </Link>
+                    <CallbackSheet defaultReason="order_issue" />
+                  </>
+                ) : (
+                  <>
+                    <a
+                      href={`tel:${brandTel.e164}`}
+                      className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
+                    >
+                      <Phone className="h-4 w-4 text-primary" />
+                      {brandTel.display}
+                    </a>
+                    <Link
+                      to="/contact"
+                      className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
+                    >
+                      {t("Addresses and hours", "Adresses et heures")}
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -339,8 +410,8 @@ function TrackPage() {
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
-                  `Orders placed on ${marketplaceMeta[provider].labelEn} are tracked entirely in that app or on its website — PPP does not have access to live status for marketplace orders.`,
-                  `Les commandes passées sur ${marketplaceMeta[provider].labelFr} sont suivies entièrement dans cette application ou sur son site — PPP n'a pas accès à l'état en direct des commandes de plateformes tierces.`,
+                  `Orders placed on ${marketplaceMeta[provider].labelEn} are tracked entirely in that app or on its website — ${brandName} does not have access to live status for marketplace orders.`,
+                  `Les commandes passées sur ${marketplaceMeta[provider].labelFr} sont suivies entièrement dans cette application ou sur son site — ${brandName} n'a pas accès à l'état en direct des commandes de plateformes tierces.`,
                 )}
               </p>
               <a

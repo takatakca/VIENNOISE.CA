@@ -1,19 +1,32 @@
-import { BadgePercent, ShoppingBag, User, Utensils } from "lucide-react";
+import { BadgePercent, Phone, ShoppingBag, User, Utensils } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { usePPP } from "@/context/ppp-store";
+import { useBrand } from "@/context/brand";
+import { isPppOnlyPath } from "@/lib/brand/page-guard";
 
 /**
  * The single app-quality bottom dock: Order, Menu, Offers, Account.
  * Nothing else floats on mobile so ordering stays the dominant target.
+ * Another brand has no account pages, and only shows Offers where its own offer page exists.
  */
 export function MobileOrderBar() {
   const { mode, t } = usePPP();
+  const brand = useBrand();
 
-  const tabs = [
-    { to: "/menu", label: t("Menu", "Menu"), icon: Utensils },
-    { to: "/offers", label: t("Offers", "Offres"), icon: BadgePercent },
-    { to: "/account", label: t("Account", "Compte"), icon: User },
-  ] as const;
+  const menuTab = { to: "/menu", label: t("Menu", "Menu"), icon: Utensils } as const;
+  const offersTab = { to: "/offers", label: t("Offers", "Offres"), icon: BadgePercent } as const;
+  const tabs =
+    brand.id === "ppp"
+      ? ([
+          menuTab,
+          offersTab,
+          { to: "/account", label: t("Account", "Compte"), icon: User },
+        ] as const)
+      : ([
+          menuTab,
+          ...(isPppOnlyPath("/offers", brand.id) ? [] : [offersTab]),
+          { to: "/contact", label: t("Contact", "Contact"), icon: Phone },
+        ] as const);
 
   return (
     <nav
