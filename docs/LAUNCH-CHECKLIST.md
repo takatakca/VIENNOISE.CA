@@ -1,4 +1,48 @@
-# VIENNOISE — liste de lancement (mise à jour 2026-12-10)
+# VIENNOISE — liste de lancement (mise à jour 2026-12-11)
+
+## Réconciliation du 11 décembre 2026 avec les décisions documentées — Taktak (Claude)
+
+**Statut : NON FINALISÉ / NON LIVE. Ne pas annoncer 100 %.** Tête de départ de cette reprise : `22e62974`; correctifs de code de cette reprise : `29ff7067` (poussé, CI à lire dans le ticket nº 2) (CI [48721098241](https://github.com/takatakca/VIENNOISE.CA/actions/runs/48721098241) SUCCESS 3/3, relue dans l'API GitHub). `main` reste à `9bae5c4c`; la PR nº 1 est ouverte, en brouillon, non fusionnée. `viennoise.ca` sert toujours la page « Notre nouveau site arrive bientôt » (copie lue le 2026-12-11; le chemin `www.viennoise.ca/menu` n'a pas pu être lu par l'outil, donc aucun code HTTP n'est requalifié).
+
+### Les 12 décisions de la liste du 10 décembre, face aux notes de la branche
+
+Source des réponses : [DECISIONS.md](DECISIONS.md) (réponses de coordination « Re: TERMINÉ — VIENNOISE » du 6 décembre, relues par un autre agent) et [TASK_QUEUE.md](TASK_QUEUE.md). Rien n'est ici déduit : une ligne n'est « répondue » que si ces notes le disent.
+
+| # | Décision | Réponse documentée | Appliqué et vérifié dans le build | Reste ouvert |
+|---|---|---|---|---|
+| 1 | Logo officiel | « Logo officiel intégré à public/brand/la-viennoise.png » | Fichier présent (PNG 197 × 146 px), branché dans `brands.ts`; vu à l'écran | Export haute résolution si Matt en a un (non bloquant) |
+| 2 | [OFFRE] | L'offre du moment est Too Good To Go; aucun rabais sur la commande directe | `/offers` FR/EN rendue, test dédié; cohérente avec la note (aucun rabais ni prix annoncé) | Vérifier dans l'application s'il existe une fiche TGTG propre à la marque avant un lien direct |
+| 3 | Fidélité | « Programme de fidélité en attente » | `/rewards` reste protégé (renvoie à l'accueil) | Oui/non et règles |
+| 4 | Règles de prix v3 | Ramassage ×1,15, livraison ×1,20; l'entier est un prix de base arrondi une fois; extras non majorés; pas de DUO/TRIO/COMBO | `/menu` (ramassage) : 9,19 $ ×8, 67,79 $ ×8, 9,49 $ ×2; tests de prix par canal verts | Confirmer le choix d'implémentation des extras; entiers de cheesecake bloqués (voir 13) |
+| 5 | Sélection des produits | Non répondue : le maître compte 16 fiches réelles (17 lignes), dix publiées | Dix produits publiés | Oreo et Fraise (cheesecakes), crêpe, gaufre : oui/non |
+| 6 | URL Clover 6280 | 6280 confirmé comme adresse; la vitrine Clover affiche encore 6284 | Aucun lien vers cette vitrine; le CTA reste sur `/order#menu` | Correction côté marchand partagé; preuve du routage de Saint-Léonard |
+| 7 | Hébergement | Non répondue | — | Accès Coolify/Mochahost, hôtes, SSL, sauvegarde, retour arrière, préproduction Nitro |
+| 8 | Adresse | 6280 Av Somerled et 5839 Rue Jean-Talon E; 450 999-4999; 11 h–23 h | Rendu sur contact, pied de page, offre, `llms.txt`; téléphone unique | Adresse commerciale/fiscale publique à afficher ou non |
+| 9 | BMO_CREDITOR_NAME | « Aucun nom PPP par défaut »; Interac seulement si souhaité | `config.server.ts` lit uniquement l'environnement | Nom du créancier vérifié, si Interac est voulu |
+| 10 | « Même cuisine » | « Conserver la section » | Rendue sur l'accueil, `/menu`, `/order` et `/marques` (marques sœurs nommées) | Fermée |
+| 11 | URL de commande officielle | Ne pas connecter le site à un Clover non confirmé | CTA interne `/order#menu` | Fermée jusqu'à la preuve Clover (6) |
+| 12 | Uber NDG | Non répondue; à corriger dans le compte marchand | Relu le 2026-12-11 : NDG « 16 h 30 – 03 h 15 », H4B 2V5, « Livraison non disponible »; Saint-Léonard « 11 h 00 – 23 h 00 », H1S, « Livraison non disponible » | Matt corrige dans Uber; je n'y touche pas |
+
+Blocages ajoutés par les relèves du 10 décembre (sources : TASK_QUEUE.md, ticket nº 2) : **13** supplément partagé des quatre cheesecakes entiers (66,58 $ Clover contre 60,00 $ maître v3; aucun prix modifié); **14** frais de livraison de 5 $ et douze secteurs postaux hérités de PPP, extras à montant fixe; **15** heures ON2GO (NDG 16 h–3 h, Saint-Léonard 9 h–21 h) contre la décision de marque 11 h–23 h, et Gâteau Oréo à 8,00 $ (ON2GO, Food Hub) contre 7,99 $ au maître; **16** essais sans débit réel : PostgreSQL durable, webhook signé, caisse en bac à sable.
+
+### Défauts du site construit corrigés le 11 décembre (aucune décision de Matt requise)
+
+1. `/track` (page « Suivre ma commande ») : les états qui n'apparaissent qu'après un clic affichaient « PPP Direct », « Live PPP Direct tracking », « PPP does not have access… » et un lien vers `/phone-order` (page protégée, renvoie à l'accueil). Texte maintenant au nom de la marque, lien remplacé par l'appel direct, bouton « rappel » retiré hors PPP (il ne transmet rien), DoorDash et Skip masqués tant qu'aucune fiche active n'existe, description meta alignée (test `track.test.ts`).
+2. Barre mobile du bas : l'onglet « Compte » menait à une page protégée. Hors PPP il devient « Contact »; « Offres » n'apparaît que là où la page existe (Viennoise oui, les autres marques non). PPP garde son comportement exact (contrôlé sur le build).
+
+### Contrôles de cette reprise (preuves fraîches, build local à la tête de cette branche)
+
+- `tsc --noEmit` : code de sortie 0. `eslint .` : 0 erreur, 20 avertissements React historiques. `prettier --check` sur les fichiers modifiés : propre.
+- `vitest run` : 43 fichiers réussis et 4 ignorés; **353 tests réussis, 18 ignorés** (les 18 sont les tests PostgreSQL, couverts par leur propre tâche de CI). `node --test scripts/audit-viennoise-public.cases.mjs` : 4 sur 4.
+- Build Nitro puis `node scripts/verify-viennoise.mjs` : santé et douze routes vérifiées sur chaque hôte, SHA de la construction identique au SHA de la tête.
+- Exploration du build final (hôtes `viennoise.ca` et `www.viennoise.ca`, douze pages) : 99 liens internes et 30 ressources par hôte, tous en 200; un seul numéro, (450) 999-4999; aucun « boisson », « 6284 », « 03:00 », « TODO » ni « undefined ». « OCRÊPE » et « PPP Pizzeria » n'apparaissent que dans la section « Même cuisine » (décision 10).
+- Non vérifié par moi : les deux liens App Store et Google Play de `/offers` (la demande d'accès à ces pages est restée sans réponse); un autre agent les avait notés 200 le 10 décembre.
+
+**Aucun courriel envoyé, aucun achat, aucune fusion, aucun déploiement, aucun accès à l'hébergement, aucune modification marchande, aucune remise à zéro.** La fusion et le déploiement attendent le « oui » de Matt.
+
+---
+
+## (Historique) relevé du 10 décembre 2026 — remplacé par la table du 11 décembre ci-dessus
 
 ## Mise à jour du relevé — 10 décembre 2026
 
@@ -54,7 +98,7 @@ Le domaine affiche la page d’attente et pointe vers l’annuaire ON2GO. Le men
 2. « Nos favoris » (affirmation non documentée) remplacé par « Au menu » (FR/EN) : la liste de gâteaux vient du catalogue.
 3. Lien Uber de Saint-Léonard étiqueté « hochelaga » dans l'adresse (slug) : corrigé en `saint-leonard`. Page Uber lue le 2026-12-10 : « Gâteaux Montreal (Saint-Léonard) », 5839 Rue Jean-Talon E, 11 h–23 h, livraison indiquée non disponible à ce moment.
 
-## C. Blocages : ce que Matt doit fournir ou décider
+## C. (historique, 2026-12-10 soir) Blocages : ce que Matt doit fournir ou décider — l'état courant est la table du 2026-12-11 en tête de page
 | # | Blocage | Ce que Matt doit fournir | Ce que je fais ensuite |
 |---|---|---|---|
 | 1 | Logo officiel | Le fichier « Logo La Viennoise.png » (Drive) confirmé et joint | L'ajouter dans `public/brand/` et brancher en-tête, pied de page, favicon |
