@@ -42,6 +42,8 @@ jobs:
         run: bun run lint
       - name: Test security, order, brand and integration behavior
         run: bun run test
+      - name: Test public audit classification without network access
+        run: node --test scripts/audit-viennoise-public.test.mjs
 
   database-isolation:
     name: PostgreSQL schema and tenant isolation
