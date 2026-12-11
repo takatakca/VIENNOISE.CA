@@ -1,5 +1,17 @@
 # VIENNOISE.CA — Project status
 
+## 11 décembre 2026 · recontrôle public et état de livraison
+
+**Statut : NON FINALISÉ — NON LIVE.** Le domaine public affiche toujours « Notre nouveau site arrive bientôt » et le CTA renvoie vers ON2GO. La vitrine construite reste sur la branche `taktak/clone-pppmtl-site`; PR #1 est ouverte et en brouillon, HEAD `e7c0e2d6`, CI 48726561980 SUCCESS 3/3. `main` reste à `9bae5c4c` et ne contient pas encore l'application. Un succès CI ne signifie pas que la production est déployée.
+
+**Recontrôle menu :** la fiche ON2GO du 10 décembre publie NDG 16 h–3 h et Saint-Léonard 9 h–21 h. Les pages Uber Eats lues le 11 décembre indiquent respectivement 16 h 30–3 h 15 et 11 h–23 h, et affichent « livraison non disponible » dans le rendu sans adresse saisie. Les menus Uber montrent également des plats au-delà des desserts. Les heures, la livraison, le périmètre du menu et la correspondance du marchand doivent être confirmés par l'opérateur.
+
+**Blocages P0 :** correspondance Clover 6280/6284; prix des cheesecakes entiers (écart documenté avec le catalogue maître); sélection finale des 17 lignes Desserts; décisions offre/fidélité/prix par canal; confirmation des cuisines et heures; accès et cible d'hébergement, sauvegarde/rollback/SSL; autorisation de fusion et déploiement, puis vérification des deux hôtes et test sans débit.
+
+**Google Drive :** le connecteur est désactivé par l'administrateur et non installable; le journal Drive n'a pas pu être mis à jour. Le détail public est consigné dans [la note de recontrôle du 11 décembre](agent-notes/2026-12-11-public-live-recheck.md). Aucun courriel, achat, commande, paiement, fusion, déploiement, accès aux secrets, permission externe ou reset n'a été effectué.
+
+---
+
 ## 10 décembre 2026 · offre et prix du site
 
 La PR ajoute l’offre Too Good To Go, les conditions des gâteaux sur mesure et la tarification par canal. Les [décisions commerciales](DECISIONS.md) précisent la distinction entre le prix de base, le prix final web et les prix des plateformes. Le statut de production et les essais de la révision se trouvent dans la [passation](AGENT_HANDOFF.md). Les anciennes listes de décisions ci-dessous sont historiques.
