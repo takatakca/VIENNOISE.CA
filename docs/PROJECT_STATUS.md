@@ -1,5 +1,11 @@
 # VIENNOISE.CA — Project status
 
+## 10 décembre 2026 · offre et prix du site
+
+La PR ajoute l’offre Too Good To Go, les conditions des gâteaux sur mesure et la tarification par canal. Les [décisions commerciales](DECISIONS.md) précisent la distinction entre le prix de base, le prix final web et les prix des plateformes. Le statut de production et les essais de la révision se trouvent dans la [passation](AGENT_HANDOFF.md). Les anciennes listes de décisions ci-dessous sont historiques.
+
+---
+
 ## 10 décembre 2026, 18 h 54 HNE
 
 **La production sert toujours la page d’attente.** Les trois tâches de la [CI de97f856](https://github.com/takatakca/VIENNOISE.CA/actions/runs/48676008693) ont réussi, y compris le serveur et l’image isolée. Sur le domaine public et www, les deux accueils répondent 200 et les 22 autres requêtes répondent 404. Voir [la dernière passation](AGENT_HANDOFF.md) pour la correction des adresses et [le ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) pour la CI du dernier SHA. La rédaction des pages de confidentialité reste à valider avant publication, notamment la boîte de contact du groupe. Aucun changement de production.

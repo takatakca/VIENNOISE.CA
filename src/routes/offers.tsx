@@ -12,8 +12,48 @@ import { localizedDescription, localizedName } from "@/lib/search";
 import { orderSearch } from "@/lib/order-links";
 import { canonicalUrl } from "@/config/site";
 
+import { currentBrand } from "@/lib/brand/current";
+import { useBrand } from "@/context/brand";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
+import { ViennoiseOffer } from "@/components/franchise/viennoise-offer";
+
 export const Route = createFileRoute("/offers")({
-  head: () => ({
+  head: () => {
+    const brand = currentBrand();
+    if (brand.id !== "viennoise") return pppOffersHead();
+    const title = "Too Good To Go | " + brand.name;
+    const description =
+      "Comment trouver un panier surprise de La Viennoise dans Too Good To Go et vérifier le prix, le lieu et l’heure de collecte à Montréal.";
+    const url = canonicalUrl("/offers");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
+  component: OffersRoute,
+});
+
+function OffersRoute() {
+  const brand = useBrand();
+  const { lang } = usePPP();
+  if (brand.id === "ppp") return <OffersPage />;
+  if (brand.id !== "viennoise") return null;
+  return (
+    <FranchiseShell>
+      <ViennoiseOffer lang={lang === "fr" ? "fr" : "en"} />
+    </FranchiseShell>
+  );
+}
+
+function pppOffersHead() {
+  return {
     meta: [
       { title: "Offers & Deals | PPP Pizzeria NDG Montréal" },
       {
@@ -31,9 +71,8 @@ export const Route = createFileRoute("/offers")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/offers") }],
-  }),
-  component: OffersPage,
-});
+  };
+}
 
 function OffersPage() {
   const { lang, locationId, t } = usePPP();

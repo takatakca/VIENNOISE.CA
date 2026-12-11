@@ -138,6 +138,14 @@ export function PPPHeader() {
             >
               {tr("navigation.menu")}
             </Link>
+            {brand.id === "viennoise" && (
+              <Link
+                to="/offers"
+                className="font-display text-sm uppercase tracking-wide text-accent hover:text-foreground focus-ppp"
+              >
+                {t("Offer", "Offre", "Oferta")}
+              </Link>
+            )}
             {isPPP ? (
               <Link
                 to="/gift-cards"
@@ -250,6 +258,15 @@ export function PPPHeader() {
             >
               {t("Order online", "Commander en ligne", "Pedir en línea")}
             </Link>
+            {brand.id === "viennoise" && (
+              <Link
+                to="/offers"
+                onClick={() => setOpen(false)}
+                className="block py-3 font-display text-2xl uppercase leading-none focus-ppp"
+              >
+                {t("Current offer", "Offre du moment", "Oferta actual")}
+              </Link>
+            )}
             {(isPPP ? mobileRoutes : franchiseMobileRoutes).map((item) => (
               <Link
                 key={item.to}

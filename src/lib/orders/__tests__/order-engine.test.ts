@@ -271,6 +271,17 @@ describe("idempotency", () => {
     expect(deriveIdempotencyKey(draft(), now)).toBe(deriveIdempotencyKey(draft(), now));
   });
 
+  it("distinguishes server price changes in the same retry window", () => {
+    const now = Date.now();
+    const before = deriveIdempotencyKey(draft(), now);
+    const menuChange = item({ unitPrice: 1500 });
+    const extraChange = item();
+    extraChange.modifiers[0]!.priceDelta = 301;
+    for (const changed of [menuChange, extraChange]) {
+      expect(deriveIdempotencyKey(draft({ items: [changed] }), now)).not.toBe(before);
+    }
+  });
+
   it("ignores line ordering", () => {
     const now = Date.now();
     const a = draft({ items: [item({ productId: "a" }), item({ productId: "b" })] });

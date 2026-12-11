@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   deviceScope,
   mobileCatalog,
+  mobileCatalogMode,
   viennoiseMobileCatalog,
   parseReceipts,
   receiptAllows,
@@ -47,6 +48,43 @@ describe("MontrealHub app catalog", () => {
 });
 
 describe("Viennoise mobile catalog", () => {
+  it("defaults to pickup and rejects invalid or ambiguous mode parameters", () => {
+    const mode = (query: string) => mobileCatalogMode(new URLSearchParams(query));
+    expect(mode("")).toBe("pickup");
+    expect(mode("mode=pickup")).toBe("pickup");
+    expect(mode("mode=delivery")).toBe("delivery");
+    expect(mode("mode=")).toBeNull();
+    expect(mode("mode=store")).toBeNull();
+    expect(mode("mode=pickup&mode=delivery")).toBeNull();
+  });
+
+  it("quotes approved sizes once per channel without changing the next pickup request", () => {
+    const origin = "https://viennoise.ca";
+    const flags = { onlineOrdering: true, interac: false };
+    const pickup = viennoiseMobileCatalog(origin, flags);
+    const delivery = viennoiseMobileCatalog(origin, flags, "delivery");
+    expect(pickup.mode).toBe("pickup");
+    expect(delivery.mode).toBe("delivery");
+    for (const catalog of [pickup, delivery]) {
+      const delivered = catalog.mode === "delivery";
+      expect(catalog.locations.map((l) => l.id)).toEqual(["loc-ndg-somerled"]);
+      expect(catalog.items).toHaveLength(10);
+      for (const item of catalog.items) {
+        const cheesecake = item.id.startsWith("cheesecake-");
+        const slice = cheesecake ? (delivered ? 990 : 949) : delivered ? 959 : 919;
+        expect(item.price).toBe(slice / 100);
+        const size = item.modifierGroups.find(
+          (g) => g.id === (cheesecake ? "78WHGYVS6KC46" : "VGCWJKAKCS26T"),
+        );
+        expect(size?.choices.find((c) => c.id === "1-mcx")?.priceDelta).toBe(0);
+        const whole = size?.choices.find((c) => c.id === "gateau-complet");
+        if (cheesecake) expect(whole).toBeUndefined();
+        else expect(whole?.priceDelta).toBe(((delivered ? 7074 : 6779) - slice) / 100);
+      }
+    }
+    expect(viennoiseMobileCatalog(origin, flags, "pickup").items).toEqual(pickup.items);
+  });
+
   it("only lists approved pastries and kitchens, with a single checkout destination", () => {
     const v = viennoiseMobileCatalog("https://viennoise.ca", {
       onlineOrdering: false,

@@ -22,6 +22,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/order", changefreq: "daily", priority: "0.6" },
           { path: "/contact", changefreq: "monthly", priority: "0.6" },
         ];
+        if (currentBrand().id === "viennoise")
+          franchise.push({ path: "/offers", changefreq: "weekly", priority: "0.6" });
         const entries: SitemapEntry[] =
           currentBrand().id !== "ppp"
             ? franchise

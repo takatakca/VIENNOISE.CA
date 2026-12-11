@@ -62,10 +62,23 @@ try {
         read(path, domain),
       ),
     );
-    const [appMenu, privacy, deletion, back] = await Promise.all(
-      ["/api/mobile/v1/catalog", "/privacy.html", "/data-deletion.html", "/app-return.html"].map(
-        (path) => read(path, domain),
-      ),
+    const [appMenu, privacy, deletion, back, offers] = await Promise.all(
+      [
+        "/api/mobile/v1/catalog",
+        "/privacy.html",
+        "/data-deletion.html",
+        "/app-return.html",
+        "/offers",
+      ].map((path) => read(path, domain)),
+    );
+    assert(offers.includes("Too Good To Go") && offers.includes(origin + "/offers"));
+    assert(offers.includes("id1060683933") && offers.includes("com.app.tgtg"));
+    assert.doesNotMatch(offers, /PPP Pizzeria|pppmtl\.com|Deals on now/i);
+    assert(home.includes('href="/offers"') && home.includes('href="/contact#custom-cakes"'));
+    assert(
+      contact.includes('id="custom-cakes"') &&
+        contact.includes("48 heures") &&
+        contact.includes("50 %"),
     );
     const catalog = JSON.parse(appMenu);
     assert.deepEqual(
@@ -96,7 +109,7 @@ try {
     assert(menu.includes(origin + "/menu"), "Menu URL missing");
     for (const name of ["Cheesecake Pistache", "Cheesecake Amaretto"])
       assert(menu.includes(name), name + " missing");
-    for (const path of ["/", "/menu", "/order", "/contact"])
+    for (const path of ["/", "/menu", "/order", "/contact", "/offers"])
       assert(sitemap.includes("<loc>" + origin + path + "</loc>"), path + " missing in sitemap");
     assert(
       robots.includes("Sitemap: " + origin + "/sitemap.xml"),
@@ -124,7 +137,7 @@ try {
     "Viennoise",
     live ? "public" : container ? "isolated image" : "CI loopback",
     sha,
-    "verified health and eleven routes on each host",
+    "verified health and twelve routes on each host",
   );
 } finally {
   worker?.kill();

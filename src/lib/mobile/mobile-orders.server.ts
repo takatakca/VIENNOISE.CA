@@ -4,6 +4,7 @@
  */
 import type { PlaceOrderInput, OrderView } from "@/lib/orders/orders.functions";
 import type { OrderError } from "@/lib/orders/errors";
+import { NDG_LOCATION_ID } from "@/config/locations";
 import { parseReceipts, receiptAllows, type ReceiptRef } from "./mobile-api.server";
 
 export interface MobilePlaceResult {
@@ -14,8 +15,16 @@ export interface MobilePlaceResult {
   error: OrderError | null;
 }
 
-/** The app never claims an identity: every phone order is a guest order (TAKATAK sign-in comes later). */
-function guestInput(data: PlaceOrderInput): PlaceOrderInput {
+/** Older v1 clients send only orderType. New ones may echo the catalog mode to detect stale carts.
+ * Never accept an alternate kitchen or a different order channel than the one quoted.
+ * The shared order service validates the remaining fields and prices the IDs from raw inventory.
+ */
+function guestInput(input: unknown): PlaceOrderInput | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const data = input as PlaceOrderInput & { mode?: unknown };
+  if (data.locationId !== NDG_LOCATION_ID) return null;
+  if (data.orderType !== "PICKUP" && data.orderType !== "DELIVERY") return null;
+  if (data.mode !== undefined && data.mode !== data.orderType.toLowerCase()) return null;
   return {
     ...data,
     customer: {
@@ -34,9 +43,9 @@ export async function mobileCheck(
 ): Promise<{ valid: boolean; errors: OrderError[] }> {
   const { validateWebOrder } = await import("@/lib/orders/order-service");
   const { orderError } = await import("@/lib/orders/errors");
-  if (!input || typeof input !== "object")
-    return { valid: false, errors: [orderError("menu_changed")] };
-  return validateWebOrder(guestInput(input as PlaceOrderInput));
+  const data = guestInput(input);
+  if (!data) return { valid: false, errors: [orderError("menu_changed")] };
+  return validateWebOrder(data);
 }
 
 export async function mobilePlace(input: unknown, scope: string): Promise<MobilePlaceResult> {
@@ -46,13 +55,13 @@ export async function mobilePlace(input: unknown, scope: string): Promise<Mobile
   // Without a stable signing key the customer could pay but never read the receipt.
   if (!key)
     return { ok: false, order: null, token: null, error: orderError("provider_unavailable") };
-  if (!input || typeof input !== "object") {
+  const data = guestInput(input);
+  if (!data) {
     return { ok: false, order: null, token: null, error: orderError("menu_changed") };
   }
   const { createOrder, submitOrder, validateWebOrder } = await import("@/lib/orders/order-service");
   const { unverifiedCheckoutCustomer } = await import("@/lib/security/guest-identity");
   const { toView } = await import("@/lib/orders/orders.functions");
-  const data = guestInput(input as PlaceOrderInput);
   const validation = validateWebOrder(data);
   if (!validation.valid) {
     return {

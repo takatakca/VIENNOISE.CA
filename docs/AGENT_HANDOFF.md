@@ -1,5 +1,16 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## Viennoise · 10 décembre 2026 à 19 h 14 HNE
+
+**NON FINALISÉ.** Aucune nouvelle publication sur les domaines. État de la branche à confirmer par lecture Git puis par la [PR nº 1](https://github.com/takatakca/VIENNOISE.CA/pull/1). Le dernier point contrôlé était de97f856. Le présent lot est construit sur [7e82c651](https://github.com/takatakca/VIENNOISE.CA/commit/7e82c651d6f6896f84febc84a882f8ce533163d5) et conserve la correction des deux cuisines. À la préparation, la limite de requêtes GitHub bloquait l’écriture. Ne pas appliquer deux fois le lot des cuisines. Consulter le [ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) et le journal de reprise avant de poursuivre.
+
+- Voir les [décisions du 6 décembre retrouvées](DECISIONS.md). Offre Too Good To Go sur /offers en français et anglais, sans présumer de panier en stock. Les liens App Store et Google Play FR/EN ont répondu 200. Conditions du sur-mesure et demande téléphonique sur /contact#custom-cakes, FAQ et données structurées. Conserver la protection de /rewards.
+- Le prix en cents est calculé sur le format complet avant les extras. Menu, recherche, fiche, panier restauré, changement de mode et serveur sont rapprochés. Le catalogue mobile prend ?mode=pickup ou ?mode=delivery. Refus des incohérences de mode et du format entier des cheesecakes en écart. Les restrictions de caisse NDG restent en vigueur. Les extras au nominal reprennent la convention de Po Poulet. Confirmer ce choix, la zone de livraison et les frais avant activation.
+- Sur le lot de prix, avant le rapprochement des deux cuisines, 52 tests de marque, 17 tests mobiles et 3 tests serveur ciblés ont réussi localement. Les contrôles plus larges ont rencontré la limite de mémoire. La CI de de97f856 ne prouve pas ce lot. Confirmer la CI du SHA final, les tests PostgreSQL, le rejeu signé et le démarrage Nitro avec les douze routes par hôte, puis rejouer les parcours sur petit et grand écrans.
+- Contrôle HTTPS direct à 18 h 50. Les deux accueils renvoient la page provisoire avec noindex. Huit routes sur chaque hôte ont répondu 404, dont /offers et /healthz. La console Coolify redirige vers la connexion. Identifier les deux règles et leur restauration sans remplacer le miroir partagé. Suivre [le guide](DEPLOYMENT.md) avant la préproduction et la bascule. Recontrôler les fiches Amaretto et Pistache et le comptoir Clover (6284 contre 6280). Ni compte marchand modifié, ni commande, ni paiement, ni approbation Gmail. Avis « TERMINÉ — Viennoise » NON ENVOYÉ.
+
+---
+
 ## Viennoise · 10 décembre 2026 à 18 h 54 HNE
 
 **Production non finalisée. Avis « TERMINÉ — Viennoise » NON ENVOYÉ.** Continuer la [PR nº 1](https://github.com/takatakca/VIENNOISE.CA/pull/1). Voir le [ticket nº 2](https://github.com/takatakca/VIENNOISE.CA/issues/2) pour la tête après les derniers ajouts.

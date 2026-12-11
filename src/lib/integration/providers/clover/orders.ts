@@ -97,12 +97,41 @@ export function websiteOrderNumber(orderId: string): string {
     .toUpperCase()}`;
 }
 
+/** Reconstruct a fresh price from inventory. The draft is only used for IDs and a consistency check. */
+function priceWebDraft(draft: UniversalOrderDraft, inventory: CloverInventory) {
+  const mode = draft.orderType === "DELIVERY" ? "delivery" : "pickup";
+  const priced = priceCloverCart(draftLines(draft), inventory, cloverSlotFor, mode);
+  if (!priced.ok) return priced;
+  // Compare each line, including extras. A lower price on one dessert must
+  // never hide an increase on another, even if the cart subtotal is unchanged.
+  for (const [index, line] of draft.lines.entries()) {
+    const current = priced.lines[index];
+    if (
+      !current ||
+      line.unitPrice !== current.basePrice ||
+      line.modifiers.length !== current.options.length ||
+      line.modifiers.some(
+        (modifier) =>
+          !current.options.some(
+            (option) =>
+              option.groupId === modifier.groupId &&
+              option.slug === modifier.choiceId &&
+              option.price === modifier.priceDelta,
+          ),
+      )
+    ) {
+      return { ok: false, code: "menu_changed", detail: "Line price changed" } as const;
+    }
+  }
+  return priced;
+}
+
 async function quote(draft: UniversalOrderDraft): Promise<IntegrationResult<OrderQuote>> {
   const { inventory, source } = await inventoryForCheckout();
   if (cloverEnvironment() === "production" && source !== "live") {
     return { ok: false, code: "provider_error", message: "Live Clover inventory unavailable" };
   }
-  const priced = priceCloverCart(draftLines(draft), inventory, cloverSlotFor);
+  const priced = priceWebDraft(draft, inventory);
   if (!priced.ok) return { ok: false, code: "invalid_request", message: priced.code };
   const { deliveryFee, tip } = extrasFor(draft);
   const taxes = taxesFor(priced.subtotal + deliveryFee, await taxRatesForCheckout());
@@ -166,7 +195,7 @@ async function priceDraft(
   if (cloverEnvironment() === "production" && source !== "live") {
     return orderFailure("provider_unavailable");
   }
-  const priced = priceCloverCart(draftLines(draft), inventory, cloverSlotFor);
+  const priced = priceWebDraft(draft, inventory);
   if (!priced.ok) {
     // Which item or option the Clover menu no longer matches: the snapshot may need a refresh.
     logIntegrationEvent({

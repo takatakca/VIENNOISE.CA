@@ -39,6 +39,7 @@ function Highlighted({ label, terms }: { label: string; terms: string[] }) {
 
 export function SearchOverlay() {
   const {
+    mode,
     searchOpen,
     searchSeed,
     closeSearch,
@@ -51,8 +52,8 @@ export function SearchOverlay() {
   } = usePPP();
   const brand = useBrand();
   const catalog = useMemo(
-    () => (brand.id === "viennoise" ? brandItems(brand) : undefined),
-    [brand],
+    () => (brand.id === "viennoise" ? brandItems(brand, undefined, mode) : undefined),
+    [brand, mode],
   );
   const suggestions = catalog
     ? catalog.slice(0, 3).map((item) => ({ en: item.nameEn, fr: item.nameFr }))

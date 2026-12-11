@@ -135,7 +135,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; bran
     const brandId = currentBrandId();
     // Pages still written for PPP (pizza, PPP Rewards, PPP deals) must never show on another brand's site:
     // until a page is adapted to the brand (docs/CLONE-PPP.md), it sends the visitor to the brand's home.
-    if (brandId !== "ppp" && isPppOnlyPath(location.pathname)) throw redirect({ to: "/" });
+    if (brandId !== "ppp" && isPppOnlyPath(location.pathname, brandId)) throw redirect({ to: "/" });
     return { brandId };
   },
   // Preview addresses (sslip.io, preview.<domain>, localhost) are never indexed.

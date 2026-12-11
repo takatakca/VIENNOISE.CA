@@ -12,6 +12,8 @@
  * "Please provide either itemRefUuid or name, price.", seen live 2026-10-29), and the price must include options.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { webFormatCents } from "@/lib/brand/channel-prices";
+import { isPastrySizeGroup } from "@/lib/brand/pastry-formats";
 import { checkSelections, chosenOptions, type LineSelections } from "@/lib/modifiers";
 import type { CloverTaxRate } from "@/lib/pricing";
 import type { CloverInventory } from "./catalog";
@@ -57,6 +59,7 @@ export function priceCloverCart(
   lines: CheckoutLineInput[],
   inventory: CloverInventory,
   slotFor: (siteItemId: string) => string | undefined,
+  mode?: "pickup" | "delivery",
 ): CloverPriceResult {
   if (!lines.length) return { ok: false, code: "empty_cart", detail: "no lines" };
   const items = new Map(inventory.items.map((i) => [i.id, i]));
@@ -88,13 +91,24 @@ export function priceCloverCart(
         return { groupId: group.id, slug: c.id, name: m?.name ?? c.labelFr, price: m?.price ?? 0 };
       }),
     );
-    const unitPrice = item.price + options.reduce((s, o) => s + o.price, 0);
+    // Validate the actual Clover formats above before applying the online rate.
+    // Price the full size once in cents. Extras keep their original price.
+    // The inventory-only check (no mode) still exposes the raw POS amounts.
+    const basePrice = mode ? webFormatCents(item.id, item.price, mode) : item.price;
+    if (mode) {
+      for (const option of options) {
+        if (isPastrySizeGroup(option.groupId)) {
+          option.price = webFormatCents(item.id, item.price + option.price, mode) - basePrice;
+        }
+      }
+    }
+    const unitPrice = basePrice + options.reduce((s, o) => s + o.price, 0);
     priced.push({
       siteItemId: line.siteItemId,
       cloverItemId: item.id,
       name: item.name,
       quantity,
-      basePrice: item.price,
+      basePrice,
       unitPrice,
       options,
       notes: (line.notes ?? "").trim().slice(0, 200),

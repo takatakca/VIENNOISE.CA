@@ -82,13 +82,45 @@ describe("MontrealHub phone orders", () => {
 
   afterEach(() => vi.unstubAllEnvs());
 
+  it("rejects stale catalog modes and non-NDG kitchens before creating an order", async () => {
+    for (const change of [
+      { mode: "delivery" },
+      { mode: "pickup", orderType: "DELIVERY", deliveryAddress: "Test, H3X 2B6" },
+      { mode: "store" },
+      { locationId: "loc-saint-leonard" },
+    ]) {
+      const bad = { ...input, ...change };
+      expect(await mobileCheck(bad)).toMatchObject({
+        valid: false,
+        errors: [{ code: "menu_changed" }],
+      });
+      expect(await mobilePlace(bad, "app:device")).toMatchObject({
+        ok: false,
+        error: { code: "menu_changed" },
+      });
+    }
+    expect(calls.created).toHaveLength(0);
+    expect(calls.submitted).toHaveLength(0);
+  });
+
+  it("keeps delivery on the shared server pricing path when the catalog mode matches", async () => {
+    const delivery = {
+      ...input,
+      mode: "delivery",
+      orderType: "DELIVERY",
+      deliveryAddress: "Test, H3X 2B6",
+    };
+    expect((await mobileCheck(delivery)).valid).toBe(true);
+    expect((await mobilePlace(delivery, "app:device")).ok).toBe(true);
+    expect(calls.created[0]).toMatchObject({
+      request: { orderType: "DELIVERY", locationId: input.locationId, lines: input.lines },
+    });
+  });
+
   it("rejects an entire mixed-brand request before writing or submitting an order", async () => {
     const bad = {
       ...input,
-      lines: [
-        ...input.lines,
-        { ...input.lines[0], itemId: "coca-cola-coke", selections: {} },
-      ],
+      lines: [...input.lines, { ...input.lines[0], itemId: "coca-cola-coke", selections: {} }],
     };
     expect(await mobileCheck(bad)).toMatchObject({
       valid: false,

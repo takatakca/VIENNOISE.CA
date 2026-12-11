@@ -16,10 +16,11 @@ function draftSignature(draft: OrderDraft): string {
   const lines = draft.items
     .map((item) => {
       const mods = item.modifiers
-        .map((m) => `${m.groupId}=${m.choiceId}`)
+        .map((m) => `${m.groupId}=${m.choiceId}@${m.priceDelta}`)
         .sort()
         .join(",");
-      return `${item.productId}|${item.quantity}|${mods}|${item.notes.trim()}`;
+      // Never reuse a payment page from before a server price change.
+      return `${item.productId}|${item.unitPrice}|${item.quantity}|${mods}|${item.notes.trim()}`;
     })
     .sort()
     .join(";");

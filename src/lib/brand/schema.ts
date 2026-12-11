@@ -45,6 +45,7 @@ function menuItemLd(origin: string, item: MenuItem, brand: Brand) {
             name: size.fr,
             price: size.price.toFixed(2),
             priceCurrency: "CAD",
+            availableDeliveryMethod: "http://purl.org/goodrelations/v1#DeliveryModePickUp",
           })),
         }
       : item.price !== null
@@ -123,7 +124,9 @@ export function brandJsonLd(brand: Brand) {
       potentialAction: [...(id === "ndg" ? [order.url] : []), ...links].map((target) => ({
         "@type": "OrderAction",
         target: { "@type": "EntryPoint", urlTemplate: target },
-        deliveryMethod: ["http://purl.org/goodrelations/v1#DeliveryModePickUp"],
+        ...(brand.id !== "viennoise" || target === order.url
+          ? { deliveryMethod: ["http://purl.org/goodrelations/v1#DeliveryModePickUp"] }
+          : {}),
       })),
     };
   });
@@ -137,7 +140,7 @@ export function brandJsonLd(brand: Brand) {
       "@type": "MenuSection",
       name: rail.title.fr,
       hasMenuItem: [
-        ...brandItems(brand, rail.items).map((i) => menuItemLd(origin, i, brand)),
+        ...brandItems(brand, rail.items, "pickup").map((i) => menuItemLd(origin, i, brand)),
         ...(rail.extras ?? []).map(extraItemLd),
       ],
     })),

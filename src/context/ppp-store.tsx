@@ -12,17 +12,10 @@ import { brandKitchens, useBrand } from "@/context/brand";
 import { brandPhone, hoursText, type Brand } from "@/config/brands";
 import { NDG_LOCATION_ID, locationById, restaurantLocations } from "@/config/locations";
 import { track } from "@/lib/analytics";
-import {
-  canAddCartLine,
-  newLine,
-  reconcileSavedCart,
-  unitPriceFor,
-  type CartLine,
-  type LineSelections,
-} from "@/lib/cart";
+import { canAddCartLine, newLine, type CartLine, type LineSelections } from "@/lib/cart";
 
 import { keepKnownSelections } from "@/lib/modifiers";
-import { webCartItem } from "@/lib/brand/web-cart";
+import { reconcileWebCart, webCartItem } from "@/lib/brand/web-cart";
 import { isLang } from "@/i18n/types";
 import { translate, type TranslationKey } from "@/i18n";
 
@@ -165,13 +158,14 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         ) {
           stored.selectedLocationId = defaults.selectedLocationId;
         }
+        if (stored.mode !== "pickup" && stored.mode !== "delivery") stored.mode = defaults.mode;
         // Always reconcile historical localStorage against today's Clover-backed catalog.
         // Tell the guest when obsolete items/options/prices changed instead of hiding it.
         if (stored.cart !== undefined) {
           const savedCart = stored.cart;
-          const recovery = reconcileSavedCart(
+          const recovery = reconcileWebCart(
             savedCart,
-            webCartItem,
+            stored.mode,
             stored.locationId ?? defaults.locationId,
           );
           stored.cart = recovery.lines;
@@ -218,7 +212,10 @@ export function PPPProvider({ children }: { children: ReactNode }) {
       },
       setMode: (mode) => {
         track("order_mode_selected", { mode });
-        persist({ ...state, mode });
+        if (mode === state.mode) return;
+        const { lines, removed, updated } = reconcileWebCart(state.cart, mode, state.locationId);
+        if (removed) setCartRecovery({ removed, updated });
+        persist({ ...state, mode, cart: lines });
       },
       setSupportContext: (channel, locId) => {
         persist({
@@ -238,7 +235,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
       },
       clearRecentSearches: () => persist({ ...state, recentSearches: [] }),
       addToCart: (itemId, quantity, instructions, selections) => {
-        const item = webCartItem(itemId);
+        const item = webCartItem(itemId, state.mode);
         if (!item || !canAddCartLine(item, quantity, selections ?? {}, state.locationId)) return;
         track("cart_item_added", { itemId, quantity });
         persist({
@@ -311,7 +308,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         const added: string[] = [];
         const cart = [...state.cart];
         for (const line of lines) {
-          const item = webCartItem(line.itemId);
+          const item = webCartItem(line.itemId, state.mode);
           if (!item) continue;
           const selections = keepKnownSelections(item.modifierGroups ?? [], line.selections ?? {});
           if (!canAddCartLine(item, line.quantity, selections, state.locationId)) continue;

@@ -202,7 +202,7 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
     const { created, submitted } = await checkout(pastries("1-mcx"));
     expect(submitted).toMatchObject({
       ok: true,
-      data: { subtotal: 6720, paymentUrl: paymentHref },
+      data: { subtotal: 7728, paymentUrl: paymentHref },
     });
     expect(checkoutBody).toMatchObject({
       redirectUrls: {
@@ -212,8 +212,8 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
       },
       shoppingCart: {
         lineItems: [
-          { name: "Cheesecake Amaretto", note: "1 MCX", price: 825, unitQty: 1 },
-          { name: "Gâteau Carotte", note: "Gâteau Complet", price: 5895, unitQty: 1 },
+          { name: "Cheesecake Amaretto", note: "1 MCX", price: 949, unitQty: 1 },
+          { name: "Gâteau Carotte", note: "Gâteau Complet", price: 6779, unitQty: 1 },
         ],
       },
     });
@@ -222,18 +222,18 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
     const items = [
       {
         productId: "cheesecake-amaretto",
-        unitPrice: 825,
+        unitPrice: 949,
         modifiers: [{ choiceId: "1-mcx", priceDelta: 0 }],
       },
       {
         productId: "gateau-carotte",
-        unitPrice: 799,
-        modifiers: [{ choiceId: "gateau-complet", priceDelta: 5096 }],
+        unitPrice: 919,
+        modifiers: [{ choiceId: "gateau-complet", priceDelta: 5860 }],
       },
     ];
     expect(await loadDurableOrder(created.id)).toMatchObject({
       items,
-      subtotal: 6720,
+      subtotal: 7728,
       status: "SUBMITTED",
       paymentStatus: "UNPAID",
       providerOrderId: session,
@@ -250,7 +250,7 @@ describe.skipIf(!databaseUrl)("durable Clover orders (real PostgreSQL)", () => {
     expect(await (await webhook()).json()).toMatchObject({ applied: true, duplicate: true });
     expect(await loadDurableOrder(created.id)).toMatchObject({
       items,
-      subtotal: 6720,
+      subtotal: 7728,
       status: "ACCEPTED",
       paymentStatus: "PAID",
       providerPaymentId: payment,

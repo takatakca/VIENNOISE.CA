@@ -7,11 +7,11 @@ Mise à jour : 10 décembre 2026. Périmètre : takatakca/VIENNOISE.CA uniquemen
 1. Contrôler avec l’opérateur l’application de R-60 au marchand On2GO.CA partagé, dont [la vitrine officielle](https://www.clover.com/online-ordering/6280) affiche encore le 6284 au lieu du 6280. Ne pas renommer les identifiants internes. Le routage de Saint-Léonard doit être prouvé séparément.
 2. Corriger avec l’opérateur le supplément partagé des entiers après contrôle des quatre saveurs actives. Consulter [le relevé](VIENNOISE-VISUELS-PRIX.md). Après rapprochement, actualiser le snapshot et vérifier en préproduction le retour du choix entier à 60,00 $.
 3. Le titre « Desserts (17) » du catalogue v3 couvre 16 fiches réelles dont deux formats. Confirmer la sélection éventuelle des quatre autres produits (cheesecakes Oreo et Fraise, crêpe, gaufre). Aucun article entier distinct et aucun Chocolat Chips à ajouter.
-4. Le tarif de succursale du catalogue v3 est établi. Confirmer l’application des tarifs de plateforme aux différents canaux du site avant de les utiliser. Aucun trio ou combo sur ces desserts.
-5. Fournir le texte officiel de l’offre, les conditions et dates FR/EN. Laisser /offers protégé d’ici là.
+4. [Tarifs web](DECISIONS.md) confirmés pour le ramassage et la livraison. Valider en préproduction les extras au montant fixe, les frais et les zones de livraison. Ne modifier ni les prix du comptoir ni les plateformes depuis ce dépôt.
+5. L’offre Too Good To Go est identifiée. Vérifier dans l’application une éventuelle fiche propre à la marque avant de publier un lien direct. Les liens actuels ciblent les applications officielles.
 6. Confirmer l’existence et les règles de fidélité. Laisser /rewards protégé d’ici là.
-7. Confirmer l’adresse publique et les cuisines à afficher sur le site et les données structurées.
-8. Décider si la section « Même cuisine » peut identifier PPP et les autres marques.
+7. Adresses et heures de marque confirmées. Vérifier séparément chaque caisse et ses canaux.
+8. Conserver la section « Même cuisine » comme demandé. Pour les gâteaux sur mesure, confirmer la capacité et les détails de chaque demande par téléphone.
 9. Confirmer les heures et la disponibilité Uber Eats NDG dans le compte marchand.
 10. Si Interac est voulu, fournir les informations du créancier vérifiées et terminer l’intégration BMO par voie sécurisée. Le code n’utilise plus de nom PPP par défaut.
 

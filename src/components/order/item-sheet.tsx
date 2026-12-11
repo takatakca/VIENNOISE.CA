@@ -25,7 +25,7 @@ import {
  * modifier groups (required ones first, with Clover's minimum, maximum and option prices).
  */
 export function ItemSheet({
-  item,
+  item: selectedItem,
   onClose,
   onSelectItem,
   orderAlternative,
@@ -37,8 +37,15 @@ export function ItemSheet({
   /** When set, the dish is shown without "Add to order" (a kitchen without online ordering): call or apps instead. */
   orderAlternative?: { note: string; href: string; label: string };
 }) {
-  const { lang, t, addToCart, locationId, isFavourite, addFavourite, removeFavourite } = usePPP();
+  const { mode, lang, t, addToCart, locationId, isFavourite, addFavourite, removeFavourite } =
+    usePPP();
   const brand = useBrand();
+  // Re-resolve a saved suggestion from the raw catalog when the channel changes.
+  const catalog = useMemo(
+    () => (brand.id === "viennoise" && selectedItem ? brandItems(brand, undefined, mode) : []),
+    [brand, selectedItem, mode],
+  );
+  const item = catalog.find((entry) => entry.id === selectedItem?.id) ?? selectedItem;
   const [qty, setQty] = useState(1);
   const [notes, setNotes] = useState("");
   const [selections, setSelections] = useState<LineSelections>({});
@@ -72,11 +79,8 @@ export function ItemSheet({
     if (!item) return [];
     const related = menuRepository.getRelatedItems(item.id, locationId, 6);
     if (brand.id !== "viennoise") return related;
-    const menu = brandItems(brand);
-    return menu.some((dish) => dish.id === item.id)
-      ? related.filter((candidate) => menu.some((dish) => dish.id === candidate.id))
-      : related;
-  }, [item, locationId, brand]);
+    return related.flatMap((candidate) => catalog.filter((dish) => dish.id === candidate.id));
+  }, [item, locationId, brand, catalog]);
 
   if (!item) return null;
   const size = brand.id === "viennoise" ? pastrySize(item) : undefined;

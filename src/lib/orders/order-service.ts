@@ -16,6 +16,7 @@ import { randomUUID } from "node:crypto";
 import { restaurantLocations } from "@/config/locations";
 import { mappingForLocation } from "@/config/integration-locations";
 import { webCartItem } from "@/lib/brand/web-cart";
+import { webMenuItem } from "@/lib/brand/channel-prices";
 import { menuRepository } from "@/lib/menu-repository";
 import { checkSelections, chosenOptions } from "@/lib/modifiers";
 import type { IntegrationProviderId } from "@/lib/integration/core/contracts";
@@ -131,11 +132,12 @@ function buildItems(request: CheckoutRequest): {
   let unavailable = 0;
 
   request.lines.forEach((line, index) => {
-    const item = menuRepository.getItem(line.itemId);
-    if (!item) {
+    const rawItem = menuRepository.getItem(line.itemId);
+    if (!rawItem) {
       dropped += 1;
       return;
     }
+    const item = webMenuItem(rawItem, request.orderType === "DELIVERY" ? "delivery" : "pickup");
     // getItems(locationId) returns ONLY currently available products. Building
     // an availability map from that filtered list cannot detect sold-out items.
     // Enforce BOTH inventory availability and per-store catalog membership here.
@@ -375,12 +377,31 @@ async function fail(
   return orderFailure(code);
 }
 
+// Concurrent taps can both see CREATED before the first provider call resolves.
+// Coalesce them until the session is durably attached or the attempt has failed.
+const submitting = new Map<string, Promise<OrderResult<InternalOrder>>>();
+
 /** 3 — SUBMIT. Idempotent by construction; refuses rather than pretends. */
 export async function submitOrder(
   orderId: string,
   options: { returnTo?: "web" | "app" } = {},
 ): Promise<OrderResult<InternalOrder>> {
-  let order = readOrder(orderId);
+  const pending = submitting.get(orderId);
+  if (pending) return pending;
+  const attempt = submitOnce(orderId, options);
+  submitting.set(orderId, attempt);
+  try {
+    return await attempt;
+  } finally {
+    submitting.delete(orderId);
+  }
+}
+
+async function submitOnce(
+  orderId: string,
+  options: { returnTo?: "web" | "app" },
+): Promise<OrderResult<InternalOrder>> {
+  const order = readOrder(orderId);
   if (!order) return orderFailure("order_not_found");
   // Never answer a retry with an earlier failed attempt as if it had been placed.
   if (order.status === "FAILED") return orderFailure("provider_unavailable");
@@ -405,8 +426,11 @@ export async function submitOrder(
     }
     if (stored.id !== order.id) {
       // Same browser, same cart, same window, across a restart: continue the first order.
-      order = saveOrder(stored);
-      if (order.status !== "CREATED") return { ok: true, data: order };
+      // Another process owns this key and may already be opening a session.
+      // Never run a second checkout or mark the other attempt failed.
+      if (stored.status === "CREATED" || stored.status === "FAILED")
+        return orderFailure("provider_unavailable");
+      return { ok: true, data: saveOrder(stored) };
     }
   }
 

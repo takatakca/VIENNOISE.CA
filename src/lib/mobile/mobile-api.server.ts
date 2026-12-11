@@ -27,6 +27,7 @@ import {
   type Brand,
 } from "@/config/brands";
 import { brandItems, itemForClover, kitchenAddress } from "@/lib/brand/facts";
+import type { WebMode } from "@/lib/brand/channel-prices";
 import { brandMarkSvg } from "@/components/brand/brand-mark";
 import {
   DELIVERY_FEE_CENTS,
@@ -244,16 +245,25 @@ function mobileCheckout(flags: { onlineOrdering: boolean; interac: boolean }) {
     maxTipCents: MAX_TIP_CENTS,
   };
 }
-/** Only NDG has checkout routing. Informational addresses never imply hours or availability. */
+/** v1 defaults to pickup. Reject ambiguous requests instead of quoting the wrong channel. */
+export function mobileCatalogMode(params: URLSearchParams): WebMode | null {
+  const values = params.getAll("mode");
+  if (values.length === 0) return "pickup";
+  const mode = values[0];
+  return values.length === 1 && (mode === "pickup" || mode === "delivery") ? mode : null;
+}
+
+/** Only NDG has checkout routing. Refetch when switching modes. The order service reprices raw IDs. */
 export function viennoiseMobileCatalog(
   origin: string,
   flags: { onlineOrdering: boolean; interac: boolean },
+  mode: WebMode = "pickup",
 ) {
   const brand = getBrand("viennoise");
   const view = brandView(brand, origin);
   const ndg = kitchenFor(brand, "ndg");
   const pickup = view.kitchens.find((k) => k.kitchen === "ndg");
-  const items = brandItems(brand)
+  const items = brandItems(brand, undefined, mode)
     .filter((i) => i.isAvailable)
     .map((i) => ({
       ...toMobileItem(i, origin),
@@ -263,6 +273,7 @@ export function viennoiseMobileCatalog(
 
   return {
     version: MOBILE_API_VERSION,
+    mode,
     generatedAt: new Date().toISOString(),
     site: origin,
     phone: view.phone,

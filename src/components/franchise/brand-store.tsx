@@ -230,7 +230,7 @@ function OrderButtons({
  * of menu sections, then the dishes. "À propos" and the addresses stay folded until opened.
  */
 export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string }) {
-  const { t, lang } = usePPP();
+  const { t, lang, mode, setMode } = usePPP();
   const [active, setActive] = useState<MenuItem | null>(null);
   const l = lang === "fr" ? "fr" : "en";
   const banner = bannerItem(brand);
@@ -240,7 +240,7 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
   const rails = brand.menu.map((rail, i) => ({
     rail,
     id: `section-${i + 1}`,
-    items: brandItems(brand, rail.items),
+    items: brandItems(brand, rail.items, mode),
   }));
 
   return (
@@ -322,6 +322,37 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
       )}
 
       <div id="menu" className="mx-auto max-w-6xl scroll-mt-28 px-4 pb-8 sm:px-6 lg:scroll-mt-40">
+        {brand.id === "viennoise" && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
+            <p aria-live="polite" className="text-sm font-semibold">
+              {mode === "delivery"
+                ? t(
+                    "Web delivery prices before tax and fees",
+                    "Prix web en livraison avant taxes et frais",
+                  )
+                : t("Web pickup prices before tax", "Prix web au ramassage avant taxes")}
+            </p>
+            <div
+              role="group"
+              aria-label={t("Order type", "Mode de commande")}
+              className="flex rounded-full bg-background p-1"
+            >
+              {(["pickup", "delivery"] as const).map((channel) => (
+                <button
+                  type="button"
+                  key={channel}
+                  aria-pressed={mode === channel}
+                  onClick={() => {
+                    if (mode !== channel) setMode(channel);
+                  }}
+                  className={`min-h-11 rounded-full px-4 text-sm font-semibold focus-ppp ${mode === channel ? "bg-accent text-accent-foreground" : "text-foreground hover:underline"}`}
+                >
+                  {channel === "pickup" ? t("Pickup", "Ramassage") : t("Delivery", "Livraison")}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {rails.map(({ rail, id, items }) => (
           <section
             key={id}
@@ -335,10 +366,12 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
             >
               {rail.title[l]}
               <span className="font-sans text-xs font-semibold normal-case tracking-normal text-muted-foreground">
-                {t(
-                  `${items.length + (rail.extras?.length ?? 0)} dishes`,
-                  `${items.length + (rail.extras?.length ?? 0)} plats`,
-                )}
+                {brand.id === "viennoise"
+                  ? t(`${items.length} flavours`, `${items.length} saveurs`)
+                  : t(
+                      `${items.length + (rail.extras?.length ?? 0)} dishes`,
+                      `${items.length + (rail.extras?.length ?? 0)} plats`,
+                    )}
               </span>
             </h2>
             {rail.extras?.length ? (
@@ -360,6 +393,36 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
           </section>
         ))}
 
+        {brand.id === "viennoise" && (
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <a
+              href="/contact#custom-cakes"
+              className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-4 hover:border-accent focus-ppp"
+            >
+              <span>
+                <span className="block font-semibold">
+                  {t("Custom cakes", "Gâteaux sur mesure")}
+                </span>
+                <span className="mt-1 block text-sm text-muted-foreground">
+                  {t("Plan your order", "Préparer ma commande")}
+                </span>
+              </span>
+              <ChevronRight aria-hidden="true" className="h-5 w-5 text-accent" />
+            </a>
+            <a
+              href="/offers"
+              className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-4 hover:border-accent focus-ppp"
+            >
+              <span>
+                <span className="block font-semibold">Too Good To Go</span>
+                <span className="mt-1 block text-sm text-muted-foreground">
+                  {t("Find a Surprise Bag", "Trouver un panier surprise")}
+                </span>
+              </span>
+              <ChevronRight aria-hidden="true" className="h-5 w-5 text-accent" />
+            </a>
+          </div>
+        )}
         <section
           id="faq"
           aria-labelledby="faq-title"

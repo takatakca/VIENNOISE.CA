@@ -24,7 +24,8 @@ const PPP_ONLY_PREFIXES = [
   "/dev",
 ] as const;
 
-export function isPppOnlyPath(pathname: string): boolean {
+export function isPppOnlyPath(pathname: string, brandId?: string): boolean {
   const path = pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  if (brandId === "viennoise" && path === "/offers") return false;
   return PPP_ONLY_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }

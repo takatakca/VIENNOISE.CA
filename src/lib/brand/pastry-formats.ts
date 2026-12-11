@@ -18,6 +18,14 @@ const cakes = new Set([
 const cakePrices = { group: CAKE, slice: 799, whole: 5895 };
 const cheesecakePrices = { group: CHEESECAKE, slice: 825, whole: 6000 };
 
+export function isPastrySizeGroup(groupId: string): boolean {
+  return groupId === CAKE || groupId === CHEESECAKE;
+}
+
+export function isViennoiseDessert(cloverId: string): boolean {
+  return cakes.has(cloverId) || cheesecakes.has(cloverId);
+}
+
 /**
  * Only the ten approved desserts use these v3 pickup prices (in cents).
  * Filter the actual config, never forge a price or change the shared POS. Keeping
@@ -31,7 +39,7 @@ export function pastryGroups(item: CloverItem, groups: ModifierGroup[]): Modifie
       ? cheesecakePrices
       : null;
   const result = groups.map((group) => {
-    if (group.id !== CAKE && group.id !== CHEESECAKE) return group;
+    if (!isPastrySizeGroup(group.id)) return group;
     const choices = group.choices
       .filter((choice) => {
         if (!guard) return true;
@@ -76,7 +84,7 @@ export function pastryGroups(item: CloverItem, groups: ModifierGroup[]): Modifie
 }
 
 export function pastrySize(item: MenuItem) {
-  return item.modifierGroups?.find((g) => g.id === CAKE || g.id === CHEESECAKE);
+  return item.modifierGroups?.find((g) => isPastrySizeGroup(g.id));
 }
 
 /** Prices for a single format, before optional extras. */

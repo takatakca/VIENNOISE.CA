@@ -124,10 +124,10 @@ describe("Viennoise pickup sizes, v3 and the Clover price check", () => {
   it("identifies the price per slice in both public indexes and does not promote a mismatched whole", () => {
     const text = llmsTxt(brand);
     const graph = JSON.stringify(brandJsonLd(brand));
-    expect(text).toContain("Une pointe 8,25 $");
-    expect(text).toContain("Gâteau entier 58,95 $");
-    expect(graph.match(/"name":"Une pointe","price":"8.25"/g)).toHaveLength(2);
-    expect(graph.match(/"name":"Gâteau entier","price":"58.95"/g)).toHaveLength(8);
+    expect(text).toContain("Une pointe 9,49 $");
+    expect(text).toContain("Gâteau entier 67,79 $");
+    expect(graph.match(/"name":"Une pointe","price":"9.49"/g)).toHaveLength(2);
+    expect(graph.match(/"name":"Gâteau entier","price":"67.79"/g)).toHaveLength(8);
     expect(graph).not.toContain("66.58");
     expect(text).not.toContain("66,58");
   });

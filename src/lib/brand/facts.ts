@@ -22,6 +22,8 @@ import {
 } from "@/config/brands";
 import { cloverItemMap } from "@/config/clover-item-map";
 import { menuRepository } from "@/lib/menu-repository";
+import { customCakeTerms } from "./viennoise";
+import { webMenuItem, type WebMode } from "./channel-prices";
 import { pastryPrices } from "@/lib/brand/pastry-formats";
 import type { MenuItem } from "@/data/menu";
 
@@ -38,10 +40,11 @@ const viennoisePhotos = import.meta.glob<string>("/src/assets/viennoise/*.webp",
   import: "default",
 });
 
-export function brandItems(brand: Brand, ids = brandDishIds(brand)): MenuItem[] {
+export function brandItems(brand: Brand, ids = brandDishIds(brand), mode?: WebMode): MenuItem[] {
   return ids.flatMap((id) => {
-    const item = itemForClover(id);
-    if (!item) return [];
+    const raw = itemForClover(id);
+    if (!raw) return [];
+    const item = mode && brand.id === "viennoise" ? webMenuItem(raw, mode) : raw;
     const image = brand.id === "viennoise" && viennoisePhotos[`/src/assets/viennoise/${id}.webp`];
     if (!image) return [item];
     const thumbnail = viennoisePhotos[`/src/assets/viennoise/${id}-card.webp`] ?? image;
@@ -287,6 +290,9 @@ export function llmsTxt(brand: Brand): string {
     `Mots-clés : ${brandKeywords(brand).join(", ")}.`,
     "",
   );
+  if (brand.id === "viennoise") {
+    lines.push(customCakeTerms.fr, customCakeTerms.en, `- Too Good To Go : ${origin}/offers`, "");
+  }
   lines.push(factualAbout(brand, "fr"), "");
   lines.push(`English: ${factualAbout(brand, "en")}`, "");
   if (brand.alternateNames?.length)
@@ -316,9 +322,14 @@ export function llmsTxt(brand: Brand): string {
     }
   }
   lines.push(`- Téléphone : ${phone.display}`);
-  const items = brandItems(brand);
+  const items = brandItems(brand, undefined, "pickup");
   if (items.length) {
-    lines.push("", "## Menu (prix en dollars canadiens, avant taxes)");
+    lines.push(
+      "",
+      brand.id === "viennoise"
+        ? "## Menu web au ramassage (prix en dollars canadiens, avant taxes)"
+        : "## Menu (prix en dollars canadiens, avant taxes)",
+    );
     for (const i of items) {
       const formats = brand.id === "viennoise" ? pastryPrices(i) : [];
       const prices = formats.length
@@ -411,12 +422,16 @@ export function brandFaq(brand: Brand, lang: "fr" | "en"): FaqEntry[] {
           : `Select a size on the cake’s page. For a whole cheesecake, call ${phone} to confirm the price and availability before visiting.`,
       },
       {
-        q: fr
-          ? "Quel format choisir pour une fête ?"
-          : "What size should I choose for a celebration?",
+        q: fr ? "Comment commander un gâteau sur mesure ?" : "How do I order a custom cake?",
         a: fr
-          ? `Appelez le ${phone} avec le nombre de personnes, la saveur souhaitée et la date de ramassage. Vous pourrez vérifier les portions, le délai et les options d’inscription sur le gâteau.`
-          : `Call ${phone} with your guest count, preferred flavour and pickup date to check serving sizes, lead time and cake lettering options.`,
+          ? `${customCakeTerms.fr} Appelez le ${phone} pour confirmer la date de ramassage, le nombre de parts, la saveur et le prix.`
+          : `${customCakeTerms.en} Call ${phone} to confirm the pickup date, serving size, flavour and price.`,
+      },
+      {
+        q: fr ? "Comment vérifier les allergènes ?" : "How can I check for allergens?",
+        a: fr
+          ? `Avant de commander, appelez le ${phone}. Indiquez le dessert et les garnitures qui vous intéressent et demandez quels ingrédients sont utilisés et s’il y a un risque de contact croisé.`
+          : `Before ordering, call ${phone}. Tell us which dessert and toppings you’re considering and ask about ingredients and possible cross-contact.`,
       },
     );
     return out;
