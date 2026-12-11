@@ -9,8 +9,7 @@ function mockSite({ holding = false, commit = sha, offline = false, missing = nu
     calls.push({ url, options });
     if (offline) throw new Error("DNS not available");
     const path = new URL(url).pathname;
-    const status =
-      missing === path || (holding && path !== "/") ? 404 : 200;
+    const status = missing === path || (holding && path !== "/") ? 404 : 200;
     const body =
       path === "/"
         ? holding
