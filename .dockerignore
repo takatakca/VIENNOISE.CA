@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!package.json
+!bun.lock
+!bunfig.toml
+!tsconfig.json
+!vite.config.ts
+!src/
+!src/**
+!public/
+!public/**
+**/.env*
+**/*.pem
+**/*.key
+**/.git
+**/node_modules
