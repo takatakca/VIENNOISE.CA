@@ -8,11 +8,20 @@ import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 export const ORIGINS = ["https://viennoise.ca", "https://www.viennoise.ca"];
-export const PATHS = ["/", "/healthz", "/menu", "/robots.txt", "/sitemap.xml", "/api/mobile/v1/catalog"];
+export const PATHS = [
+  "/",
+  "/healthz",
+  "/menu",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/api/mobile/v1/catalog",
+];
 const HOLDING_MARKER = "Notre nouveau site arrive bientôt";
 
 function shortError(error) {
-  return error instanceof Error ? (error.name + ": " + error.message).slice(0, 240) : "Unknown fetch error";
+  return error instanceof Error
+    ? (error.name + ": " + error.message).slice(0, 240)
+    : "Unknown fetch error";
 }
 
 async function check(url, fetchImpl) {
@@ -59,7 +68,11 @@ export function classify(routes, expectedSha = null) {
   const health = routes["/healthz"];
   if (home?.holding && home?.status === 200) return "holding_page";
   if (PATHS.every((path) => routes[path]?.error)) return "unreachable";
-  if (health?.status !== 200 || health.health?.service !== "viennoise" || health.health?.status !== "ok") {
+  if (
+    health?.status !== 200 ||
+    health.health?.service !== "viennoise" ||
+    health.health?.status !== "ok"
+  ) {
     return "application_unverified";
   }
   if (!/^[0-9a-f]{40}$/.test(health.health.commit ?? "")) return "invalid_build_sha";
@@ -68,13 +81,19 @@ export function classify(routes, expectedSha = null) {
   return expectedSha ? "candidate_build_matched" : "candidate_without_expected_sha";
 }
 
-export async function auditPublic({ expectedSha = null, fetchImpl = fetch, checkedAt = new Date() } = {}) {
+export async function auditPublic({
+  expectedSha = null,
+  fetchImpl = fetch,
+  checkedAt = new Date(),
+} = {}) {
   if (expectedSha !== null && !/^[0-9a-f]{40}$/.test(expectedSha)) {
     throw new Error("--expected-sha must be a 40-character lowercase Git SHA");
   }
   const hosts = [];
   for (const origin of ORIGINS) {
-    const entries = await Promise.all(PATHS.map(async (path) => [path, await check(origin + path, fetchImpl)]));
+    const entries = await Promise.all(
+      PATHS.map(async (path) => [path, await check(origin + path, fetchImpl)]),
+    );
     const routes = Object.fromEntries(entries);
     hosts.push({ origin, state: classify(routes, expectedSha), routes });
   }
@@ -84,7 +103,8 @@ export async function auditPublic({ expectedSha = null, fetchImpl = fetch, check
     expected_sha: expectedSha,
     hosts,
     production_certified: false,
-    next_gate: "After owner/hosting approval, run node scripts/verify-viennoise.mjs --live <deployed-40-char-SHA> and merchant-safe staging checks.",
+    next_gate:
+      "After owner/hosting approval, run node scripts/verify-viennoise.mjs --live <deployed-40-char-SHA> and merchant-safe staging checks.",
   };
 }
 
@@ -92,7 +112,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const argv = process.argv.slice(2);
     if (argv.length !== 0 && (argv.length !== 2 || argv[0] !== "--expected-sha")) {
-      throw new Error("Usage: node scripts/audit-viennoise-public.mjs [--expected-sha <40-character SHA>]");
+      throw new Error(
+        "Usage: node scripts/audit-viennoise-public.mjs [--expected-sha <40-character SHA>]",
+      );
     }
     const evidence = await auditPublic({ expectedSha: argv[1] ?? null });
     console.log(JSON.stringify(evidence, null, 2));
