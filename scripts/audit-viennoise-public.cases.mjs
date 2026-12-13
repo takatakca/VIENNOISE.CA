@@ -26,9 +26,7 @@ function mockSite({
       body = JSON.stringify({ service, status: "ok", commit });
     } else if (path === "/api/mobile/v1/catalog") {
       body = JSON.stringify({
-        brands: multiBrand
-          ? [{ id: "bmbd" }, { id: "viennoise" }]
-          : [{ id: "viennoise" }],
+        brands: multiBrand ? [{ id: "bmbd" }, { id: "viennoise" }] : [{ id: "viennoise" }],
         locations: [{ id: multiBrand ? "loc-bmbd" : "loc-ndg-somerled" }],
         kitchens: [{ id: "ndg" }, { id: "st-leonard" }],
         items: Array.from({ length: multiBrand ? 193 : 10 }, (_, i) => ({

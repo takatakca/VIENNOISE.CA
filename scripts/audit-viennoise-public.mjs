@@ -69,15 +69,9 @@ function parseCatalog(body) {
     const data = JSON.parse(body);
     if (typeof data !== "object" || data === null) return null;
     return {
-      brand_ids: Array.isArray(data.brands)
-        ? data.brands.map((b) => b?.id ?? null)
-        : null,
-      location_ids: Array.isArray(data.locations)
-        ? data.locations.map((l) => l?.id ?? null)
-        : null,
-      kitchen_ids: Array.isArray(data.kitchens)
-        ? data.kitchens.map((k) => k?.id ?? null)
-        : null,
+      brand_ids: Array.isArray(data.brands) ? data.brands.map((b) => b?.id ?? null) : null,
+      location_ids: Array.isArray(data.locations) ? data.locations.map((l) => l?.id ?? null) : null,
+      kitchen_ids: Array.isArray(data.kitchens) ? data.kitchens.map((k) => k?.id ?? null) : null,
       item_count: Array.isArray(data.items) ? data.items.length : null,
       category_count: Array.isArray(data.categories) ? data.categories.length : null,
     };
