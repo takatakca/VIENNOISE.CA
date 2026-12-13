@@ -43,6 +43,7 @@ async function check(url, fetchImpl) {
       holding: body.includes(HOLDING_MARKER),
       // Only the expected health object is parsed; other page bodies stay private.
       health: url.endsWith("/healthz") ? parseHealth(body) : undefined,
+      catalog: url.endsWith("/api/mobile/v1/catalog") ? parseCatalog(body) : undefined,
     };
   } catch (error) {
     return { error: shortError(error) };
@@ -63,21 +64,54 @@ function parseHealth(body) {
   }
 }
 
+function parseCatalog(body) {
+  try {
+    const data = JSON.parse(body);
+    if (typeof data !== "object" || data === null) return null;
+    return {
+      brand_ids: Array.isArray(data.brands)
+        ? data.brands.map((b) => b?.id ?? null)
+        : null,
+      location_ids: Array.isArray(data.locations)
+        ? data.locations.map((l) => l?.id ?? null)
+        : null,
+      kitchen_ids: Array.isArray(data.kitchens)
+        ? data.kitchens.map((k) => k?.id ?? null)
+        : null,
+      item_count: Array.isArray(data.items) ? data.items.length : null,
+      category_count: Array.isArray(data.categories) ? data.categories.length : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function classify(routes, expectedSha = null) {
   const home = routes["/"];
   const health = routes["/healthz"];
   if (home?.holding && home?.status === 200) return "holding_page";
   if (PATHS.every((path) => routes[path]?.error)) return "unreachable";
-  if (
-    health?.status !== 200 ||
-    health.health?.service !== "viennoise" ||
-    health.health?.status !== "ok"
-  ) {
+  if (health?.status !== 200 || health.health?.status !== "ok") {
     return "application_unverified";
   }
+  if (health.health.service !== "viennoise") return "wrong_service";
   if (!/^[0-9a-f]{40}$/.test(health.health.commit ?? "")) return "invalid_build_sha";
   if (expectedSha && health.health.commit !== expectedSha) return "wrong_build_sha";
   if (!PATHS.every((path) => routes[path]?.status === 200)) return "incomplete_routes";
+  const catalog = routes["/api/mobile/v1/catalog"]?.catalog;
+  if (
+    !catalog ||
+    catalog.brand_ids?.length !== 1 ||
+    catalog.brand_ids[0] !== "viennoise" ||
+    catalog.location_ids?.length !== 1 ||
+    catalog.location_ids[0] !== "loc-ndg-somerled" ||
+    catalog.kitchen_ids?.length !== 2 ||
+    !catalog.kitchen_ids.includes("ndg") ||
+    !catalog.kitchen_ids.includes("st-leonard") ||
+    catalog.item_count !== 10
+  ) {
+    return "wrong_catalog";
+  }
   return expectedSha ? "candidate_build_matched" : "candidate_without_expected_sha";
 }
 

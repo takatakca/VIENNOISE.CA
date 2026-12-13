@@ -3,21 +3,40 @@ import { test } from "node:test";
 import { auditPublic, ORIGINS, PATHS } from "./audit-viennoise-public.mjs";
 
 const sha = "a1f2ca48f2899df9dd3641006b534a30f716c3d2";
-function mockSite({ holding = false, commit = sha, offline = false, missing = null } = {}) {
+function mockSite({
+  holding = false,
+  commit = sha,
+  offline = false,
+  missing = null,
+  service = "viennoise",
+  multiBrand = false,
+} = {}) {
   const calls = [];
   const fetchImpl = async (url, options) => {
     calls.push({ url, options });
     if (offline) throw new Error("DNS not available");
     const path = new URL(url).pathname;
     const status = missing === path || (holding && path !== "/") ? 404 : 200;
-    const body =
-      path === "/"
-        ? holding
-          ? "Notre nouveau site arrive bientôt"
-          : "<!doctype html><title>La Viennoise</title>"
-        : path === "/healthz"
-          ? JSON.stringify({ service: "viennoise", status: "ok", commit })
-          : "ok";
+    let body = "ok";
+    if (path === "/") {
+      body = holding
+        ? "Notre nouveau site arrive bientôt"
+        : "<!doctype html><title>La Viennoise</title>";
+    } else if (path === "/healthz") {
+      body = JSON.stringify({ service, status: "ok", commit });
+    } else if (path === "/api/mobile/v1/catalog") {
+      body = JSON.stringify({
+        brands: multiBrand
+          ? [{ id: "bmbd" }, { id: "viennoise" }]
+          : [{ id: "viennoise" }],
+        locations: [{ id: multiBrand ? "loc-bmbd" : "loc-ndg-somerled" }],
+        kitchens: [{ id: "ndg" }, { id: "st-leonard" }],
+        items: Array.from({ length: multiBrand ? 193 : 10 }, (_, i) => ({
+          id: "item-" + i,
+        })),
+        categories: [{ id: "desserts" }],
+      });
+    }
     return new Response(status === 200 ? body : "Not found", { status });
   };
   return { calls, fetchImpl };
@@ -71,6 +90,32 @@ test("mismatched build and missing route block readiness", async () => {
     missing.hosts.map((x) => x.state),
     ["incomplete_routes", "incomplete_routes"],
   );
+});
+
+test("a healthy BMBD service is never accepted as a Viennoise candidate", async () => {
+  const out = await auditPublic({
+    expectedSha: sha,
+    fetchImpl: mockSite({ service: "bmbd", multiBrand: true }).fetchImpl,
+  });
+  assert.deepEqual(
+    out.hosts.map((x) => x.state),
+    ["wrong_service", "wrong_service"],
+  );
+  assert.equal(out.hosts[0].routes["/healthz"].health.service, "bmbd");
+  assert.equal(out.production_certified, false);
+});
+
+test("a multi-brand catalog is rejected even with a matching Viennoise SHA", async () => {
+  const out = await auditPublic({
+    expectedSha: sha,
+    fetchImpl: mockSite({ multiBrand: true }).fetchImpl,
+  });
+  assert.deepEqual(
+    out.hosts.map((x) => x.state),
+    ["wrong_catalog", "wrong_catalog"],
+  );
+  assert.equal(out.hosts[0].routes["/api/mobile/v1/catalog"].catalog.item_count, 193);
+  assert.equal(out.production_certified, false);
 });
 
 test("network failures never masquerade as a green production audit", async () => {

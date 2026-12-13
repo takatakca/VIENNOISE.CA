@@ -170,6 +170,9 @@ jobs:
               origin: host.origin, state: host.state, health_http: h.status ?? null,
               health_service: h.health?.service ?? null, health_commit: h.health?.commit ?? null,
               menu_http: m.status ?? null, catalog_http: c.status ?? null,
+              catalog_brands: c.catalog?.brand_ids ?? null,
+              catalog_items: c.catalog?.item_count ?? null,
+              catalog_locations: c.catalog?.location_ids ?? null,
               health_error: h.error ?? null
             }));
           }
