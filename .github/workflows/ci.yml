@@ -137,3 +137,55 @@ jobs:
           test "$(docker inspect --format '{{.Config.User}}' "$container")" = node
           docker exec -i "$container" node --input-type=module - --container "$GITHUB_SHA" < scripts/verify-viennoise.mjs
           docker exec "$container" curl -fsS --max-time 4 http://127.0.0.1:3000/healthz
+
+  public-production-observer:
+    name: Public Viennoise observer — GET only, non-gating
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout read-only source without Git credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit both public hosts without merchant credentials
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          audit_rc=0
+          node scripts/audit-viennoise-public.mjs --expected-sha "$EXPECTED_SHA" > viennoise-public.json || audit_rc=$?
+          if [ -s viennoise-public.json ]; then
+            node --input-type=module <<'NODE' || true
+          import { readFileSync } from "node:fs";
+          const audit = JSON.parse(readFileSync("viennoise-public.json", "utf8"));
+          console.log("Public evidence at " + audit.checked_at_utc + " (read-only, not a production certificate)");
+          for (const host of audit.hosts) {
+            const h = host.routes["/healthz"] || {};
+            const m = host.routes["/menu"] || {};
+            const c = host.routes["/api/mobile/v1/catalog"] || {};
+            console.log(JSON.stringify({
+              origin: host.origin, state: host.state, health_http: h.status ?? null,
+              health_service: h.health?.service ?? null, health_commit: h.health?.commit ?? null,
+              menu_http: m.status ?? null, catalog_http: c.status ?? null,
+              health_error: h.error ?? null
+            }));
+          }
+          console.log("production_certified=false — independent hosting and merchant gates remain mandatory");
+          NODE
+          else
+            echo "::warning::The read-only public audit could not produce a JSON report."
+          fi
+          if [ "$audit_rc" -ne 0 ]; then
+            echo "::warning::Public release NOT verified (read-only audit exit $audit_rc). This does not fail the application CI."
+          fi
+      - name: Preserve non-sensitive public HTTP evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: viennoise-public-readonly-${{ github.run_id }}
+          path: viennoise-public.json
+          retention-days: 14
+          if-no-files-found: warn
