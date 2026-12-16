@@ -1,0 +1,51 @@
+name: Verify Gâteau Montréal candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.clone-bootstrap/**'
+      - '.github/workflows/verify-brand.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Generate the pinned application in a disposable directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          mkdir "$scratch"/{app,src,base}
+          cp README.md COMPANY-INFORMATION.md "$scratch/app/"
+          curl -fsSL https://codeload.github.com/takatakca/pppmtl/tar.gz/a3fbf33ece369690876ec3c7f129208b0a2b6404 | tar -xz --strip-components=1 --exclude='*/QUADRO-HOLDINGS/*' --exclude='*/.env*' -C "$scratch/src"
+          curl -fsSL https://codeload.github.com/takatakca/BMBD.CA/tar.gz/f3d61954bb458e9a1d957f804b48da31f5c90d83 | tar -xz --strip-components=1 -C "$scratch/base" --wildcards '*/Dockerfile' '*/.dockerignore'
+          python3 .clone-bootstrap/apply_clone.py --src "$scratch/src" --bmbd "$scratch/base" --target "$scratch/app" --brand-id viennoise --repo VIENNOISE.CA --brand-name "Gâteau Montréal" --domain viennoise.ca --locations .clone-bootstrap/locations-72.json
+          cmp README.md "$scratch/app/README.md"
+          cmp COMPANY-INFORMATION.md "$scratch/app/COMPANY-INFORMATION.md"
+          cd "$scratch/app"
+          bun install --frozen-lockfile
+          NITRO_PRESET=node-server bun run build
+          bun run typecheck
+          bun run lint
+          bun run test
+  public-observation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Report public service identity and menu size without transactions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for host in viennoise.ca www.viennoise.ca; do
+            echo "$host"
+            curl -fsS --max-time 25 "https://$host/healthz" | jq -c '{service,commit,status}'
+            curl -fsS --max-time 25 "https://$host/api/mobile/v1/catalog" | jq -c '{brands:[.brands[]?.id],items:(.items|length),locations:[.locations[]?.id]}'
+          done

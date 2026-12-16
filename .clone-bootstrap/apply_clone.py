@@ -45,7 +45,7 @@ copied = 0
 for root, dirs, files in os.walk(SRC):
     rel = os.path.relpath(root, SRC)
     parts = [] if rel == "." else rel.split(os.sep)
-    dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+    dirs[:] = [d for d in dirs if d != ".git" and (parts or d not in EXCLUDE_DIRS)]
     if parts and parts[0] in EXCLUDE_DIRS:
         continue
     for f in files:
@@ -113,10 +113,10 @@ def fix_brands_test(s):
         assert old in s, old
         s = s.replace(old, f'expect(resolveBrandId({host})).toBe("{BID}");')
     if args.domain:
-        s = s.replace('expect(resolveBrandId("dejeuner.ooeuf.ca")).toBe("dejeuner");',
-                      'expect(resolveBrandId("dejeunermontreal.ca")).toBe("dejeuner");')
-        s = s.replace('expect(resolveBrandId("placeafrique.bolon.ca")).toBe("placeafrique");',
-                      'expect(resolveBrandId("placeafrique.ca")).toBe("placeafrique");')
+        # Only this brand changes domain. Keep the other brands' hostname checks.
+        anchor = 'expect(resolveBrandId("pppmtl.com")).toBe("ppp");'
+        assert anchor in s
+        s = s.replace(anchor, anchor + f'\n    expect(resolveBrandId("{args.domain}")).toBe("{BID}");')
     return s
 edit("src/lib/brand/__tests__/brands.test.ts", fix_brands_test)
 
@@ -127,119 +127,14 @@ assert all("address" not in x for x in loc["locations"] if x["status"] == "pendi
 os.makedirs(os.path.join(TGT, "src/data"), exist_ok=True)
 shutil.copy2(args.locations, os.path.join(TGT, "src/data/locations-72.json"))
 
-open(os.path.join(TGT, "src/config/locations-72.ts"), "w", encoding="utf-8").write('''/**
- * Les 72 emplacements centres d'achat (ordre de Matt 2026-12-14).
- * 67 confirmés affichés avec adresse; 5 en attente marqués « à venir »
- * sans adresse (adresse non établie — ne jamais inventer).
- * Copie publique assainie : aucune référence fiscale, aucune
- * adresse candidate. Source : src/data/locations-72.json.
- */
-import data from "@/data/locations-72.json";
-
-export interface Centre72 {
-  id: number;
-  region: string;
-  name: string;
-  status: "confirmed" | "pending";
-  address?: string;
-  city?: string;
-  province?: string;
-  postal_code?: string;
-}
-
-export const centres72 = data.locations as Centre72[];
-export const centres72Confirmed = centres72.filter((c) => c.status === "confirmed");
-export const centres72Pending = centres72.filter((c) => c.status === "pending");
-''')
-
-open(os.path.join(TGT, "src/config/locations-72.test.ts"), "w", encoding="utf-8").write('''import { describe, expect, it } from "vitest";
-import { centres72, centres72Confirmed, centres72Pending } from "./locations-72";
-
-describe("72 emplacements centres d'achat", () => {
-  it("compte 72 emplacements : 67 confirmés, 5 à venir", () => {
-    expect(centres72).toHaveLength(72);
-    expect(centres72Confirmed).toHaveLength(67);
-    expect(centres72Pending).toHaveLength(5);
-  });
-
-  it("affiche une adresse pour chaque confirmé, aucune pour les à venir", () => {
-    for (const c of centres72Confirmed) {
-      expect(c.address, c.name).toBeTruthy();
-      expect(c.city, c.name).toBeTruthy();
-      expect(c.postal_code, c.name).toBeTruthy();
-    }
-    for (const c of centres72Pending) {
-      expect(c.address, c.name).toBeUndefined();
-      expect(c.city, c.name).toBeUndefined();
-      expect(c.postal_code, c.name).toBeUndefined();
-    }
-  });
-});
-''')
-
-def fix_locations_page(s):
-    s = s.replace(
-        'import { canonicalUrl } from "@/config/site";',
-        'import { canonicalUrl } from "@/config/site";\n'
-        'import { centres72Confirmed, centres72Pending } from "@/config/locations-72";')
-    anchor = '''        <Section
-          title={t("Former locations", "Anciens restaurants", "Antiguos locales")}
-          status="closed"
-          badgeClass="border-border text-muted-foreground"
-        />'''
-    assert anchor in s
-    s = s.replace(anchor, anchor + "\n        <Centres72Section />")
-    s += '''
-/** Les 72 emplacements centres d'achat : 67 confirmés avec adresse, 5 « à venir » sans adresse. */
-function Centres72Section() {
-  const { t } = usePPP();
-  return (
-    <section className="mt-10">
-      <h2 className="font-display text-2xl uppercase leading-none">
-        {t(
-          "Shopping-centre locations (72)",
-          "Emplacements centres d'achat (72)",
-          "Ubicaciones en centros comerciales (72)",
-        )}
-      </h2>
-      <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-        {t(
-          "67 confirmed addresses. 5 more are coming soon; their addresses will be published once established.",
-          "67 adresses confirmées. 5 autres à venir; leurs adresses seront publiées une fois établies.",
-          "67 direcciones confirmadas. 5 más próximamente; sus direcciones se publicarán cuando estén establecidas.",
-        )}
-      </p>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {centres72Confirmed.map((c) => (
-          <li key={c.id} className="border border-border bg-card p-4">
-            <h3 className="font-display text-xl uppercase leading-tight">{c.name}</h3>
-            <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
-              <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <span>
-                {c.address}, {c.city} ({c.province}) {c.postal_code}
-              </span>
-            </p>
-            <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">{c.region}</p>
-          </li>
-        ))}
-        {centres72Pending.map((c) => (
-          <li key={c.id} className="border border-border bg-card p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="font-display text-xl uppercase leading-tight">{c.name}</h3>
-              <span className="border border-accent px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent">
-                {t("Coming soon", "À venir", "Próximamente")}
-              </span>
-            </div>
-            <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">{c.region}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-'''
-    return s
-edit("src/routes/locations.index.tsx", fix_locations_page)
+# The pinned source already has the typed exports, tests and translated section.
+# A second generated implementation would replace the exports and duplicate the list.
+page = open(os.path.join(TGT, "src/routes/locations.index.tsx"), encoding="utf-8").read()
+assert page.count("<Locations72Section />") == 1
+rows = loc["locations"]
+assert len(rows) == 72 and len({row["id"] for row in rows}) == 72
+assert sum(row["status"] == "confirmed" and bool(row.get("address")) for row in rows) == 67
+assert sum(row["status"] == "pending" for row in rows) == 5
 
 # Clone note, signed.
 os.makedirs(os.path.join(TGT, "docs"), exist_ok=True)
