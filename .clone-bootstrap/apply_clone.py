@@ -99,7 +99,7 @@ def fix_brands(s):
     if args.domain:
         pat = re.compile(r'(id: "' + BID + r'",\n    domain: ")[^"]+(",\n)'
                          r'(    publicListingUrl: "[^"]+",\n)?')
-        s, n = pat.subn(r"\g<1>" + args.domain + r"\g<2>", s)
+        s, n = pat.subn(r"\g<1>" + args.domain + r"\g<2>\g<3>", s)
         assert n == 1, f"domain override failed for {BID}"
     return s
 edit("src/config/brands.ts", fix_brands)
@@ -125,7 +125,15 @@ loc = json.load(open(args.locations, encoding="utf-8"))
 assert loc["meta"]["counts"] == {"total": 72, "confirmed": 67, "pending": 5}
 assert all("address" not in x for x in loc["locations"] if x["status"] == "pending")
 os.makedirs(os.path.join(TGT, "src/data"), exist_ok=True)
-shutil.copy2(args.locations, os.path.join(TGT, "src/data/locations-72.json"))
+# Match the pinned app's nullable fields without publishing unconfirmed addresses.
+for row in loc["locations"]:
+    if row["status"] == "pending":
+        for key in ("address", "city", "postal_code"):
+            assert row.get(key) is None
+            row[key] = None
+with open(os.path.join(TGT, "src/data/locations-72.json"), "w", encoding="utf-8") as out:
+    json.dump(loc, out, ensure_ascii=False, indent=2)
+    out.write("\n")
 
 # The pinned source already has the typed exports, tests and translated section.
 # A second generated implementation would replace the exports and duplicate the list.
