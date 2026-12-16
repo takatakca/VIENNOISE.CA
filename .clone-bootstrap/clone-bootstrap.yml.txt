@@ -1,0 +1,35 @@
+name: Clone bootstrap (one-shot 2026-12-14)
+on:
+  workflow_dispatch:
+  push:
+    branches: [clone-pppmtl-2026-12-14]
+    paths: [".github/workflows/clone-bootstrap.yml"]
+permissions:
+  contents: write
+jobs:
+  clone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: clone-pppmtl-2026-12-14
+          fetch-depth: 0
+      - name: Clone sources pinned
+        run: |
+          git clone --depth 1 https://github.com/takatakca/pppmtl.git /tmp/pppmtl-src
+          git -C /tmp/pppmtl-src fetch --depth 1 origin a3fbf33ece369690876ec3c7f129208b0a2b6404
+          git -C /tmp/pppmtl-src checkout -q FETCH_HEAD
+          git clone --depth 1 https://github.com/takatakca/BMBD.CA.git /tmp/bmbd-src
+          git -C /tmp/bmbd-src fetch --depth 1 origin f3d61954bb458e9a1d957f804b48da31f5c90d83
+          git -C /tmp/bmbd-src checkout -q FETCH_HEAD
+      - name: Apply clone Gateau Montréal
+        run: python3 .clone-bootstrap/apply_clone.py --src /tmp/pppmtl-src --bmbd /tmp/bmbd-src --target . --brand-id viennoise --repo VIENNOISE.CA --brand-name "Gateau Montréal" --locations .clone-bootstrap/locations-72.json
+      - name: Commit and push (workflows untouched by token)
+        run: |
+          git config user.name "Taktak (clone pppmtl)"
+          git config user.email "takatak.ca@gmail.com"
+          git checkout HEAD -- .github/workflows/ || true
+          git add -A
+          git commit -m "feat(clone): clone pppmtl a3fbf33e for Gateau Montréal + locations-72 (Matt 2026-12-14) — Taktak"
+          git push origin HEAD:clone-pppmtl-2026-12-14
