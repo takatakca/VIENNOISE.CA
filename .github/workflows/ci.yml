@@ -138,6 +138,28 @@ jobs:
           docker exec -i "$container" node --input-type=module - --container "$GITHUB_SHA" < scripts/verify-viennoise.mjs
           docker exec "$container" curl -fsS --max-time 4 http://127.0.0.1:3000/healthz
 
+      - name: Preserve the exact tested image for isolated deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' viennoise-ci)" = "$GITHUB_SHA"
+          mkdir -p release
+          image="viennoise-ci:$GITHUB_SHA"
+          docker tag viennoise-ci "$image"
+          docker image inspect --format '{{.Id}}' "$image" > release/image-id.txt
+          printf '%s\n' "$GITHUB_SHA" > release/source-commit.txt
+          docker save "$image" | gzip -1 > release/viennoise-image.tar.gz
+          (cd release && sha256sum image-id.txt source-commit.txt viennoise-image.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - name: Upload tested container candidate (not a deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: viennoise-image-${{ github.sha }}-${{ github.run_attempt }}
+          path: release/
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
   public-production-observer:
     name: Public Viennoise observer — GET only, non-gating
     runs-on: ubuntu-latest

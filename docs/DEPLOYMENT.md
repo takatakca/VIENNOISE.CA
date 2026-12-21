@@ -1,5 +1,21 @@
 # VIENNOISE.CA — Deployment record
 
+## 21 décembre 2026 — Image réutilisable de la CI
+
+Le job conteneur conserve l'image exacte qui a passé le contrôle Nitro isolé, dans l'artefact `viennoise-image-<SHA>-<tentative>` (3 jours). L'artefact est un **candidat** : utiliser uniquement un run complet SUCCESS déclenché par push de main, dont le SHA correspond toujours à main, jamais un artefact d'une PR. Contenu : archive Docker compressée, SHA source, ID de l'image et SHA256SUMS. Aucun identifiant marchand, aucun push de registre et aucun déploiement automatique.
+
+Sur un poste opérateur autorisé, après téléchargement de l'artefact du run exact :
+
+```sh
+sha256sum -c SHA256SUMS
+test "$(cat source-commit.txt)" = "$SHA_MAIN_VERIFIE"
+docker load -i viennoise-image.tar.gz
+test "$(docker image inspect --format '{{.Id}}' "viennoise-ci:$SHA_MAIN_VERIFIE")" = "$(cat image-id.txt)"
+test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "viennoise-ci:$SHA_MAIN_VERIFIE")" = "$SHA_MAIN_VERIFIE"
+```
+
+L'opérateur peut ensuite importer cette image dans son registre autorisé ou l'utiliser sur le serveur de préproduction dédié, sans reconstruire sur VPS2. Ne pas exposer un registre public ni changer les domaines avant validation du staging, de la sauvegarde et du retour arrière. L'environnement Coolify VIENNOISE.CA déjà créé est `bizkg8s9vs90kwm1omykdie9/yknhogmzgwliacz9po1bpv2s`; ne pas en créer un second. Le formulaire de nouvelle ressource expire actuellement. La production canonique reste BMBD et non certifiée.
+
 ## 10 décembre 2026, 18 h 50 HNE — contrôle des deux hôtes depuis l’extérieur
 
 | Requête HTTPS en lecture seule | viennoise.ca | www.viennoise.ca |
