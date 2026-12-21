@@ -1,5 +1,11 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## 21 décembre 2026 — ChatGPT lot 6/6
+
+Main de départ f8a46c25fad1e4334fc343796902e94b74a85c98, PR #5 fusionnée, CI 50830153721 verte 4/4. Les deux hôtes publics servent encore BMBD d8788e6c, pas Viennoise. Projet Coolify VIENNOISE.CA existant : https://coolify.takatak.ca/project/bizkg8s9vs90kwm1omykdie9/environment/yknhogmzgwliacz9po1bpv2s. Nouvelle tentative d'ouverture du formulaire Add resource échouée par délais CDP/navigation; aucun conteneur confirmé. Ne pas dupliquer le projet.
+
+Correctif CI 0299f7754eac03e5ca5ba1e8db8bc33422b97296 sur fix/reusable-tested-image-20261221 : conservation de l'image déjà testée par SHA et ID, archive vérifiable, aucun registre ni build VPS2 lancé. CI complète et artefact requis avant toute fusion/livraison; voir [DEPLOYMENT.md](DEPLOYMENT.md). Ne pas utiliser un artefact de PR en production. Le déploiement de préproduction reste nécessaire avant la bascule des deux hôtes. Aucun secret, courriel, commande, reset ou déconnexion.
+
 ## Viennoise · 11 décembre 2026 — Taktak (Claude), reprise « Écran 7 »
 
 **NON FINALISÉ / NON LIVE.** Avis « TERMINÉ — Viennoise » à takatak@muse.ai : **NON ENVOYÉ** (la consigne du jour interdit tout courriel). Aucun achat, aucune fusion, aucun déploiement, aucun accès à l'hébergement ou au marchand, aucune remise à zéro.
