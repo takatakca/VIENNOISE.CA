@@ -1,5 +1,9 @@
 # VIENNOISE.CA — AGENT HANDOFF (lire en premier)
 
+## 25 décembre 2026 — KLEAN
+
+Correctif XSS GHSA-qx66-fv34-fjm8 (react-start 1.168.60, react-router 1.170.41, router-plugin 1.168.42) sur klean/xss-qx66-20261225. Vérifié en local : typecheck, build, lint, 353 tests (18 ignorés). Non vérifié : version servie en ligne; aucun déploiement fait.
+
 ## 21 décembre 2026 — ChatGPT lot 6/6
 
 Main de départ f8a46c25fad1e4334fc343796902e94b74a85c98, PR #5 fusionnée, CI 50830153721 verte 4/4. Les deux hôtes publics servent encore BMBD d8788e6c, pas Viennoise. Projet Coolify VIENNOISE.CA existant : https://coolify.takatak.ca/project/bizkg8s9vs90kwm1omykdie9/environment/yknhogmzgwliacz9po1bpv2s. Nouvelle tentative d'ouverture du formulaire Add resource échouée par délais CDP/navigation; aucun conteneur confirmé. Ne pas dupliquer le projet.
