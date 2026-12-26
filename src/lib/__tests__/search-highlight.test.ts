@@ -17,6 +17,19 @@ describe("highlightParts", () => {
     expect(marked("Pa\u0302te\u0301, frites".normalize("NFD"), ["frites"])).toEqual(["frites"]);
   });
 
+  it("keeps a trailing combining accent inside the marked text", () => {
+    expect(marked("Cafe\u0301, lait", ["cafe"])).toEqual(["Cafe\u0301"]);
+    expect(marked("a\u0302\u0301!", ["a"])).toEqual(["a\u0302\u0301"]);
+  });
+
+  it("keeps adjacent matches and punctuation in separate spans", () => {
+    expect(highlightParts("the\u0301 + cafe\u0301", ["the", "cafe"])).toEqual([
+      { text: "the\u0301", match: true },
+      { text: " + ", match: false },
+      { text: "cafe\u0301", match: true },
+    ]);
+  });
+
   it("is not shifted by leading punctuation or emoji", () => {
     expect(marked("  « 🍕 Pizza »", ["pizza"])).toEqual(["Pizza"]);
   });

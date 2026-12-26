@@ -1,3 +1,4 @@
+2026-12-25 | Codex | claude/search-highlight-20261225 → PR #9 | correctif | Surlignage des accents combinés en fin de mot, deux échecs reproduits puis six tests réussis sous Node. | CI et version publique à vérifier.
 2026-12-25 | Claude (mission Matt) | claude/search-highlight-20261225 → PR | PR ouverte, fusion retenue (projet Coolify, déploiement auto non vérifiable) | Surlignage de recherche décalé corrigé + 4 tests | rien à faire côté code
 
 2026-12-21 | ChatGPT lot 6/6 | fix/reusable-tested-image-20261221 | candidat prêt, CI requise | Image CI testée réutilisable à 0299f775; archive, ID et SHA256; pas de second build VPS2 | CI complète puis reprendre projet Coolify dédié, LIVE non certifié.

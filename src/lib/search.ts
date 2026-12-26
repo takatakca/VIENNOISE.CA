@@ -288,6 +288,9 @@ function foldWithPositions(label: string) {
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]/g, " ");
+    // A decomposed accent belongs to the preceding character in the source.
+    const previous = spans[spans.length - 1];
+    if (!plain && previous) previous[1] = end;
     for (let k = 0; k < plain.length; k++) {
       folded += plain[k];
       spans.push([start, end]);
