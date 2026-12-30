@@ -148,3 +148,6 @@ Le domaine public renvoie HTTP 200 avec une page d’attente et la directive noi
 - Les documents de passation de PPP sont dans `docs/source-pppmtl/` (référence seulement).
 
 — Taktak
+
+## 2026-12-30 — Claude (cloud)
+Branche `claude/zod4-20261230` (base main 0ed19421) : zod 4.6.7, vérifié en local seulement ; ni PR, ni fusion, ni déploiement. CI non lancée ([skip ci]). P0 #3 inchangé.

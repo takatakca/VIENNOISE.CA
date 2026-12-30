@@ -1,3 +1,5 @@
+2026-12-30 | Claude (cloud) | claude/zod4-20261230 → sans PR | done | zod ^3.25.76 → ^4.6.7 (alerte haute ; audit 5 → 4 modérées) ; build node-server, typecheck, lint 0 erreur, 359 tests (18 ignorés) | Revue puis fusion si voulue ; aucun déploiement
+
 2026-12-25 | Codex | claude/search-highlight-20261225 → PR #9 | correctif | Surlignage des accents combinés en fin de mot, deux échecs reproduits puis six tests réussis sous Node. | CI et version publique à vérifier.
 2026-12-25 | Claude (mission Matt) | claude/search-highlight-20261225 → PR | PR ouverte, fusion retenue (projet Coolify, déploiement auto non vérifiable) | Surlignage de recherche décalé corrigé + 4 tests | rien à faire côté code
 
